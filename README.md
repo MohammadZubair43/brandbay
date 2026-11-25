@@ -48,6 +48,7 @@ Everyone uses the same portal and the same data, but each role sees its own dash
 - **New request:** choose its industry, pick one of that industry's packages or **Custom**, set goal, audience, platforms, services, budget (minimum $100) and target date
 - **My campaigns:** progress of every campaign through Submitted → Research → Content → Live
 - **Approvals:** approve the manager's drafts, or ask for changes with feedback
+- **Shoot calls:** post an opportunity (for example "Need 3 food creators in Austin, $300 each"). Matching verified creators are notified and apply with a note. The business picks who it wants, and each pick becomes a booking automatically. The call closes once all spots are filled, and the others are told politely.
 - **Influencers:** find influencers by category and city, book a shoot (date, time, address, fee, brief), review the uploaded video, then approve it or ask for changes
 - **Content calendar:** manager posts, its own posts and influencer shoots on one calendar
 - **Messages:** one chat per campaign with the manager and the team; attach files up to **50 MB**
@@ -64,6 +65,7 @@ Everyone uses the same portal and the same data, but each role sees its own dash
 - **Content calendar, messages, earnings** (60% of each campaign budget), **profile and reviews**
 
 ### Influencer
+- **Find shoots:** open shoot calls from brands, with a **For you** tab for calls that match their category and city. Apply with a short note, withdraw or apply again, and see whether they were picked.
 - **Shoot requests** with date, time, address, fee and brief, plus a notification the moment they're booked
 - **Accept or decline**, then **upload** the video (file or link) after the shoot
 - **Brand files** of the business that booked them, right on the shoot card
@@ -75,6 +77,7 @@ Everyone uses the same portal and the same data, but each role sees its own dash
 - **All requests:** search, filter, assign a manager, change the stage
 - **Packages:** add, edit, hide or delete packages per industry. They appear on the home page and in new requests straight away.
 - **Influencer bookings:** every shoot on the platform; send reminders
+- **Shoot calls:** every shoot call and its applicants; can pick creators, close or cancel a call
 - **Manager matching:** ranks managers for each open request
 - **Users:** verify, suspend or reactivate any account
 - **Research briefs** on any campaign (audience, competitors, hashtags)
@@ -139,6 +142,7 @@ supabase/
   005_push_notifications.sql
   006_chat_50mb.sql
   007_usd_packages.sql
+  008_shoot_calls.sql
   functions/send-push/index.ts   the pop-up alerts sender (Supabase Edge Function)
 ```
 
@@ -157,6 +161,7 @@ Each update was run once in **Supabase → SQL Editor**, in this order. A new pr
 | `005_push_notifications.sql` | Pop-up alerts: saved devices, private settings, trigger that calls `send-push` | ✅ Applied |
 | `006_chat_50mb.sql` | Chat file limit 10 MB → 50 MB | ✅ Applied |
 | `007_usd_packages.sql` | Packages per industry (team-managed), $100 minimum budget, notifications in $ | ✅ Applied |
+| `008_shoot_calls.sql` | Open shoot calls: businesses post, creators apply, business picks (each pick becomes a booking) | ⏳ Run before testing shoot calls |
 
 ---
 
@@ -196,6 +201,14 @@ Use **different emails for different roles**, or one normal window plus one inco
 **Manager**
 - [ ] Find campaigns → accept → submit a draft
 - [ ] Business approves or asks for changes → manager sees the result
+
+**Shoot calls**
+- [ ] Business → Shoot calls → post a call for Food creators in Austin, 2 spots
+- [ ] A Food influencer in Austin gets a notification; a Fitness influencer in Miami doesn't
+- [ ] Influencer → Find shoots → apply with a note → withdraw → apply again
+- [ ] Business picks one creator (two clicks) → a booking appears under Influencers, and the creator gets the shoot notification
+- [ ] Pick a second creator → the call closes, and anyone not picked sees "Not picked"
+- [ ] Cancel a call → applicants are told
 
 **Influencer**
 - [ ] Business books a shoot → influencer sees the notification with the address
