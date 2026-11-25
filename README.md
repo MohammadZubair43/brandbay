@@ -144,6 +144,12 @@ supabase/
   007_usd_packages.sql
   008_shoot_calls.sql
   functions/send-push/index.ts   the pop-up alerts sender (Supabase Edge Function)
+  test/                    database rule tests (run on a local Postgres)
+build/                     source code that builds index.html (run: python3 build/assemble.py)
+  brand_name.txt           the site name: change it and rebuild to rename everything
+  calls.js, packages.js, push.js, legal.js, live_core.js, live_actions.js
+  templates/               sw.js and manifest templates
+  test/                    browser tests (Playwright)
 ```
 
 ---
@@ -161,7 +167,7 @@ Each update was run once in **Supabase → SQL Editor**, in this order. A new pr
 | `005_push_notifications.sql` | Pop-up alerts: saved devices, private settings, trigger that calls `send-push` | ✅ Applied |
 | `006_chat_50mb.sql` | Chat file limit 10 MB → 50 MB | ✅ Applied |
 | `007_usd_packages.sql` | Packages per industry (team-managed), $100 minimum budget, notifications in $ | ✅ Applied |
-| `008_shoot_calls.sql` | Open shoot calls: businesses post, creators apply, business picks (each pick becomes a booking) | ⏳ Run before testing shoot calls |
+| `008_shoot_calls.sql` | Open shoot calls: businesses post, creators apply, business picks (each pick becomes a booking) | ✅ Applied |
 
 ---
 
