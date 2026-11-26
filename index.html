@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="BrandBay: one portal for a brand's marketing, social media managers and influencer shoots.">
+<meta name="description" content="Collaviya: one portal for a brand's marketing, social media managers and influencer shoots.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#D63A6E">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="BrandBay">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D63A6E'/%3E%3Ctext x='16' y='22' font-size='16' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
-<title>BrandBay</title>
+<meta name="apple-mobile-web-app-title" content="Collaviya">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D63A6E'/%3E%3Ctext x='16' y='22' font-size='16' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+<title>Collaviya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
@@ -324,7 +324,7 @@ mark.ph{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:
 
 <header class="top"><div class="wrap" id="topbar"></div></header>
 <main id="app"></main>
-<footer class="foot"><div class="wrap"><span>© 2026 BrandBay</span><a href="#terms">Terms of Use</a><a href="#privacy">Privacy Policy</a><a href="#team">Team login</a></div></footer>
+<footer class="foot"><div class="wrap"><span>© 2026 Collaviya</span><a href="#terms">Terms of Use</a><a href="#privacy">Privacy Policy</a><a href="#team">Team login</a></div></footer>
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
@@ -336,7 +336,7 @@ const INFCATS=["Food","Fitness","Fashion","Lifestyle","Travel","Tech"];
 const CITIES=["New York","Los Angeles","Chicago","Houston","Dallas","Austin","San Antonio","Phoenix","Miami","Atlanta","San Francisco","San Diego","Seattle","Denver","Boston","Las Vegas","Other"];
 const DELIVERABLES=["Instagram Reel","Instagram Post","Story set","TikTok video","YouTube video","YouTube Short","Facebook post"];
 const SOCIALS={"Instagram":"#D63A6E","Facebook":"#2363B8","YouTube":"#C0392B","LinkedIn":"#0A66C2","X (Twitter)":"#17152B","Google Business":"#1D8A5B"};
-const TEAM_URL="brandbay.in/team";
+const TEAM_URL="collaviya.com/team";
 const STAGES=["Submitted","Research","Content","Live"];
 const PLATFORMS=["Instagram","Facebook","YouTube","LinkedIn","X (Twitter)","Google Ads","WhatsApp"];
 const SERVICES=["Market research","Content creation","Post scheduling","Paid ads","Reels / video","Influencer outreach","Competitor analysis","Community replies"];
@@ -361,7 +361,7 @@ const hm=t=>t?String(t).slice(0,5):"";
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 function friendly(e){const m=(e&&(e.message||e.error_description))||"";
   if(/row-level security|permission denied/i.test(m))return "You don't have permission to do that.";
-  if(/Failed to fetch|NetworkError|network/i.test(m))return "Can't reach BrandBay right now. Check your internet and try again.";
+  if(/Failed to fetch|NetworkError|network/i.test(m))return "Can't reach Collaviya right now. Check your internet and try again.";
   return m||"Something went wrong. Please try again."}
 function mapProfile(p){return{id:p.id,name:p.name,email:p.email||"",phone:p.phone||"",role:p.role,status:p.status,company:p.company,industry:p.industry,address:p.address,handle:p.handle,followers:p.followers,rate:p.rate,bio:p.bio,niche:p.niche,category:p.category,city:p.city,dept:p.dept,joined:dOnly(p.created_at)}}
 
@@ -511,7 +511,7 @@ try{const t=localStorage.getItem("brandbay-theme");if(t)document.documentElement
 
 function renderTop(){
   const u=me();
-  let h=`<button class="logo" data-act="go" data-arg="${u?"overview":"home"}" type="button"><i></i>BrandBay</button>`;
+  let h=`<button class="logo" data-act="go" data-arg="${u?"overview":"home"}" type="button"><i></i>Collaviya</button>`;
   if(u){
     const mine=S.notifs.filter(n=>n.to===u.id),unread=mine.filter(n=>!n.read).length;
     h+=`<div class="search"><input id="gsearch" placeholder="Search campaigns, people, invoices…" value="${esc(ui.search)}" autocomplete="off" aria-label="Search">${ui.search?searchResults():""}</div><span class="spacer"></span>
@@ -575,7 +575,7 @@ function homeView(){return `<div class="wrap">
     <h1>Your brand's marketing, <em>handled end to end.</em></h1>
     <p>Businesses post what they need. Our social media pros and team take care of research, content, posting and ads across every platform, all tracked in one portal.</p>
     <div class="ctas"><button class="btn primary" data-act="go" data-arg="register" type="button">Register now</button><button class="btn" data-act="go" data-arg="login" type="button">Log in</button></div></div>
-    <div class="phone" aria-hidden="true"><div class="row"><span class="av" style="cursor:default">YB</span><div><b>yourbrand</b><div class="meta">Example of a brand on BrandBay</div></div></div>
+    <div class="phone" aria-hidden="true"><div class="row"><span class="av" style="cursor:default">YB</span><div><b>yourbrand</b><div class="meta">Example of a brand on Collaviya</div></div></div>
       <div class="grid9">${"<span></span>".repeat(9)}</div>
       <div class="metric"><span>Reach this month</span><b>124,800</b></div><div class="metric"><span>New followers</span><b>+2,310</b></div><div class="metric"><span>Posts scheduled</span><b>12</b></div></div>
   </section>
@@ -585,7 +585,7 @@ function homeView(){return `<div class="wrap">
     <div class="role"><span class="tag t-pro">For managers</span><h3>Social Media Manager portal</h3><p>Manage brands' social media: pick up campaigns, create content and book influencers.</p><ul><li>Find campaigns with match scores</li><li>Submit drafts and book influencer shoots</li><li>Caption helper, earnings and reviews</li></ul><button class="btn" data-act="reg" data-arg="pro" type="button">Register as manager</button></div>
     <div class="role"><span class="tag t-inf">For influencers</span><h3>Influencer portal</h3><p>Get booked by local brands. We tell you where and when to shoot, you upload, you get paid.</p><ul><li>Shoot requests with date, time and address</li><li>Upload your video in the portal</li><li>Shoot calendar and earnings</li></ul><button class="btn" data-act="reg" data-arg="influencer" type="button">Register as influencer</button></div>
   </section>
-  <p class="muted" style="font-size:14px;margin:-24px 0 36px">BrandBay team members log in at <span class="urlpill">${TEAM_URL}</span> <button class="linkbtn" data-act="go" data-arg="team" type="button">Team login →</button></p>
+  <p class="muted" style="font-size:14px;margin:-24px 0 36px">Collaviya team members log in at <span class="urlpill">${TEAM_URL}</span> <button class="linkbtn" data-act="go" data-arg="team" type="button">Team login →</button></p>
   <div class="label">How a campaign moves</div>
   <section class="flow">
     <div><b>Submitted</b><span>Business posts a request with goal, platforms, services and budget.</span></div>
@@ -603,12 +603,12 @@ function loginView(){return `<div class="wrap"><div class="card auth">
   <div class="err" id="lErr"></div><button class="btn primary" type="submit" style="width:100%">Log in</button></form>
   <p style="margin-top:10px;font-size:14px"><button class="linkbtn" data-act="go" data-arg="forgot" type="button">Forgot password?</button></p>
   <p class="muted" style="margin-top:16px;font-size:14px">New here? <button class="linkbtn" data-act="go" data-arg="register" type="button">Create an account</button></p>
-  <p class="muted" style="margin-top:6px;font-size:13px">BrandBay team member? Use the <button class="linkbtn" data-act="go" data-arg="team" type="button">team login</button>.</p>
+  <p class="muted" style="margin-top:6px;font-size:13px">Collaviya team member? Use the <button class="linkbtn" data-act="go" data-arg="team" type="button">team login</button>.</p>
 </div></div>`}
 function teamView(){return `<div class="wrap"><div class="card auth">
-  <div class="teamhead"><span class="tag t-emp">BrandBay Team</span><span class="urlpill">${TEAM_URL}</span></div>
-  <h2>Team login</h2><p class="sub">This login is only for BrandBay employees. You'll work on the same portal as businesses, managers and influencers, with the team tools added.</p>
-  <form data-form="teamlogin" novalidate><div class="field"><label for="t-email">Work email</label><input id="t-email" type="email" placeholder="name@brandbay.in"></div>
+  <div class="teamhead"><span class="tag t-emp">Collaviya Team</span><span class="urlpill">${TEAM_URL}</span></div>
+  <h2>Team login</h2><p class="sub">This login is only for Collaviya employees. You'll work on the same portal as businesses, managers and influencers, with the team tools added.</p>
+  <form data-form="teamlogin" novalidate><div class="field"><label for="t-email">Work email</label><input id="t-email" type="email" placeholder="name@collaviya.com"></div>
   <div class="field"><label for="t-pass">Password</label><input id="t-pass" type="password" placeholder="Your password" autocomplete="current-password"></div>
   <div class="err" id="tErr"></div><button class="btn primary" type="submit" style="width:100%">Log in to team portal</button></form>
   <p class="muted" style="margin-top:16px;font-size:13px">New team members first register on the main page. An admin then upgrades their account to the team.</p>
@@ -670,7 +670,7 @@ V.business_overview=u=>{
   const upcoming=S.drafts.filter(d=>req(d.req)?.biz===u.id&&d.status==="Approved"&&d.date>=iso(0)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
   return head(`${mine.length?"Welcome back":"Welcome"}, ${esc(u.name.split(" ")[0])}`,esc(u.company),`<button class="btn primary" data-act="go" data-arg="new" type="button">New request</button>`)+
   `<div class="stats">${stat("Active campaigns",mine.filter(r=>r.stage!=="Live").length,`${mine.length} total`)}${stat("Awaiting approval",pend.length,"posts to review")}${stat("Reach, 14 days",series?series.reduce((a,b)=>a+b,0).toLocaleString("en-US"):"—")}${stat("Amount due",rupee(due.reduce((a,i)=>a+i.amount,0)),`${due.length} invoice${due.length===1?"":"s"}`)}</div>
-  <div class="cols"><div class="card"><div class="chead"><h3>Daily reach across campaigns</h3><span class="muted" style="font-size:13px">Last 14 days</span></div>${series?lineChart(series,dayLabels(14)):`<div class="empty">Live reach numbers appear once your social accounts are linked to BrandBay. That arrives in the next update.</div>`}</div>
+  <div class="cols"><div class="card"><div class="chead"><h3>Daily reach across campaigns</h3><span class="muted" style="font-size:13px">Last 14 days</span></div>${series?lineChart(series,dayLabels(14)):`<div class="empty">Live reach numbers appear once your social accounts are linked to Collaviya. That arrives in the next update.</div>`}</div>
   <div class="card"><h3>Coming up next</h3><div class="list">${upcoming.length?upcoming.map(d=>`<div class="row"><div class="thumb th-${d.type}" style="width:44px;font-size:9px">${d.type}</div><div style="min-width:0"><b style="font-size:14px">${fdate(d.date)} · ${d.platform}</b><div class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.caption)}</div></div></div>`).join(""):`<div class="empty">No approved posts scheduled yet.</div>`}</div></div></div>
   <div class="card"><div class="chead"><h3>Your campaigns</h3><button class="btn small" data-act="go" data-arg="campaigns" type="button">View all</button></div><div class="list">${mine.slice(0,3).map(r=>reqCard(r)).join("")||`<div class="empty">No campaigns yet.</div>`}</div></div>`};
 
@@ -697,7 +697,7 @@ V.business_billing=u=>{const inv=S.invoices.filter(i=>i.biz===u.id).sort((a,b)=>
   return head("Billing","Invoices and payments")+`<div class="stats" style="grid-template-columns:repeat(3,1fr)">${stat("Total billed",rupee(paid+due))}${stat("Paid",rupee(paid))}${stat("Due",rupee(due))}</div>
   <div class="card"><div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Campaign</th><th>Amount</th><th>Due date</th><th>Status</th><th></th></tr></thead><tbody>
   ${inv.map(i=>`<tr><td class="mono">${i.id}</td><td><button class="linkbtn" data-act="go" data-arg="c-${i.req}" type="button">${esc(req(i.req)?.title||i.req)}</button></td><td class="num">${rupee(i.amount)}</td><td>${fdate(i.due)}</td><td><span class="status s-${i.status==="Due"&&i.due<iso(0)?"Overdue":i.status}">${i.status==="Due"&&i.due<iso(0)?"Overdue":i.status}</span></td><td>${i.status==="Due"?`<span class="muted" style="font-size:13px">Awaiting payment</span>`:`<span class="muted" style="font-size:13px">Received</span>`}</td></tr>`).join("")||`<tr><td colspan="6"><div class="empty">No invoices yet.</div></td></tr>`}
-  </tbody></table></div><p class="muted" style="font-size:13px;margin-top:12px">Online payment is coming in the next update. For now, pay the BrandBay team directly and they will mark the invoice as paid here.</p></div>`};
+  </tbody></table></div><p class="muted" style="font-size:13px;margin-top:12px">Online payment is coming in the next update. For now, pay the Collaviya team directly and they will mark the invoice as paid here.</p></div>`};
 
 V.business_brandkit=u=>{const k=S.brandkits[u.id]||{tone:"Friendly",colors:["#D63A6E","#17152B","#FFFFFF"],hashtags:"",audience:"",dos:"",donts:""};
   return head("Brand kit","Shared with your managers and booked influencers")+`<form class="card" data-form="brandkit" novalidate>
@@ -712,7 +712,7 @@ V.business_brandkit=u=>{const k=S.brandkits[u.id]||{tone:"Friendly",colors:["#D6
 V.pro_overview=u=>{const mine=myReqs(),open=S.requests.filter(r=>!r.pro),fix=S.drafts.filter(d=>d.pro===u.id&&d.status==="Changes"),up=S.drafts.filter(d=>d.pro===u.id&&d.status==="Approved"&&d.date>=iso(0)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
   const earned=mine.reduce((a,r)=>a+r.budget*.6,0),rt=rating(u.id);
   return head(`Hi, ${esc(u.name.split(" ")[0])}`,esc(u.handle||""),`<button class="btn primary" data-act="go" data-arg="market" type="button">Find campaigns</button>`)+
-  (u.status==="Unverified"?`<div class="card" style="border-color:var(--warn)"><b>Your profile is being verified.</b> <span class="muted">You can pick up campaigns once the BrandBay team verifies your account.</span></div>`:"")+`<div class="stats">${stat("Open campaigns",open.length,"ready to accept")}${stat("My campaigns",mine.length,`${mine.filter(r=>r.stage==="Live").length} live`)}${stat("Rating",rt?rt.toFixed(1)+" / 5":"New",`${S.reviews.filter(r=>r.pro===u.id).length} reviews`)}${stat("Earnings (est.)",rupee(earned),"60% of budgets")}</div>
+  (u.status==="Unverified"?`<div class="card" style="border-color:var(--warn)"><b>Your profile is being verified.</b> <span class="muted">You can pick up campaigns once the Collaviya team verifies your account.</span></div>`:"")+`<div class="stats">${stat("Open campaigns",open.length,"ready to accept")}${stat("My campaigns",mine.length,`${mine.filter(r=>r.stage==="Live").length} live`)}${stat("Rating",rt?rt.toFixed(1)+" / 5":"New",`${S.reviews.filter(r=>r.pro===u.id).length} reviews`)}${stat("Earnings (est.)",rupee(earned),"60% of budgets")}</div>
   <div class="cols2"><div class="card"><h3>Needs your fix (${fix.length})</h3><div class="list">${fix.map(d=>draftItem(d,`<div class="actions"><button class="btn small" data-act="resubmit" data-arg="${d.id}" type="button">Mark as fixed and resubmit</button></div>`)).join("")||`<div class="empty">No change requests. Nice work.</div>`}</div></div>
   <div class="card"><h3>Scheduled posts</h3><div class="list">${up.map(d=>`<div class="row"><div class="thumb th-${d.type}" style="width:44px;font-size:9px">${d.type}</div><div style="min-width:0"><b style="font-size:14px">${fdate(d.date)} · ${esc(bizName(req(d.req).biz))}</b><div class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.caption)}</div></div></div>`).join("")||`<div class="empty">Nothing scheduled yet.</div>`}</div></div></div>
   <div class="card"><div class="chead"><h3>Best matches for you</h3><button class="btn small" data-act="go" data-arg="market" type="button">See all</button></div><div class="list">${open.sort((a,b)=>matchScore(u,b)-matchScore(u,a)).slice(0,2).map(r=>reqCard(r,`<div class="actions"><span class="score">${matchScore(u,r)}% match</span></div>`)).join("")||`<div class="empty">No open campaigns right now.</div>`}</div></div>`};
@@ -800,14 +800,14 @@ V.messages=u=>{const rs=myReqs().filter(r=>u.role==="employee"||r.pro||r.biz===u
   if(!ui.thread||!rs.find(r=>r.id===ui.thread))ui.thread=rs[0]?.id;
   const r=req(ui.thread),ms=S.messages.filter(m=>m.req===ui.thread);
   return head("Messages","One thread per campaign")+(rs.length?`<div class="chat"><div class="threads">${rs.map(x=>{const last=S.messages.filter(m=>m.req===x.id).slice(-1)[0];return `<button class="thread" data-act="thread" data-arg="${x.id}" aria-current="${x.id===ui.thread}" type="button"><b style="font-size:14px">${esc(x.title)}</b><small>${last?esc(user(last.from)?.name.split(" ")[0]+": "+(last.text||"📎 "+last.fname)):"No messages yet"}</small></button>`}).join("")}</div>
-  <div class="convo"><div class="ch"><b>${esc(r.title)}</b><div class="meta"><span>${esc(bizName(r.biz))}</span><span>Manager: ${esc(user(r.pro)?.name||"not assigned")}</span><span>Team: BrandBay</span></div></div>
+  <div class="convo"><div class="ch"><b>${esc(r.title)}</b><div class="meta"><span>${esc(bizName(r.biz))}</span><span>Manager: ${esc(user(r.pro)?.name||"not assigned")}</span><span>Team: Collaviya</span></div></div>
   <div class="msgs">${ms.map(m=>{const f=user(m.from);return `<div class="msg ${m.from===u.id?"mine":""}"><small>${esc(f?.name||"")} · ${ROLES[f?.role]||""}</small>${m.text?`<div class="bub">${esc(m.text)}</div>`:""}${m.file?`<button class="filechip" data-act="openf" data-arg="chat-files::${esc(m.file)}" type="button">📎 ${esc(m.fname)} <span>${fmtSize(m.fsize)}</span></button>`:""}<small>${ago(m.at)}</small></div>`}).join("")||`<div class="empty">Say hello to start the conversation.</div>`}</div>
   <form class="compose" data-form="msg"><label class="btn attach" for="msg-file" title="Attach a file (up to 50 MB)" aria-label="Attach a file">📎</label><input type="file" id="msg-file" hidden data-change="msgfile"><span id="msg-fname" class="fname"></span><input id="msg-in" placeholder="Write a message…" autocomplete="off" aria-label="Message"><button class="btn primary" type="submit">Send</button></form></div></div>`:`<div class="card"><div class="empty">Messages open once you have a campaign.</div></div>`)};
 
 V.settings=u=>{const revs=S.reviews.filter(r=>r.pro===u.id);
   return head(u.role==="pro"?"Profile & reviews":"Settings")+`<div class="cols"><form class="card" data-form="settings" novalidate><div class="row" style="margin-bottom:16px"><span class="av lg">${initials(u.name)}</span><div><b style="font-size:17px">${esc(u.name)}</b><div class="muted">${ROLES[u.role]} · joined ${fdate(u.joined)}</div></div></div>
   <div class="two"><div class="field"><label for="s-name">Full name</label><input id="s-name" value="${esc(u.name)}"></div><div class="field"><label for="s-phone">Phone</label><input id="s-phone" value="${esc(u.phone||"")}"></div></div>
-  <div class="field"><label for="s-email">Email</label><input id="s-email" type="email" value="${esc(u.email)}" readonly title="Contact the BrandBay team to change your email"></div>
+  <div class="field"><label for="s-email">Email</label><input id="s-email" type="email" value="${esc(u.email)}" readonly title="Contact the Collaviya team to change your email"></div>
   ${u.role==="business"?`<div class="two"><div class="field"><label for="s-company">Business name</label><input id="s-company" value="${esc(u.company||"")}"></div><div class="field"><label for="s-handle">Main social handle</label><input id="s-handle" value="${esc(u.handle||"")}"></div></div><div class="field"><label for="s-address">Outlet address (used for influencer shoots)</label><input id="s-address" value="${esc(u.address||"")}"></div>`:""}
   ${u.role==="pro"?`<div class="three"><div class="field"><label for="s-handle">Handle</label><input id="s-handle" value="${esc(u.handle||"")}"></div><div class="field"><label for="s-followers">Followers</label><input id="s-followers" value="${esc(u.followers||"")}"></div><div class="field"><label for="s-rate">Rate / post ($)</label><input id="s-rate" type="number" value="${u.rate||""}"></div></div>
   <div class="field"><label for="s-niche">Niche</label><input id="s-niche" value="${esc(u.niche||"")}"></div><div class="field"><label for="s-bio">Bio</label><textarea id="s-bio">${esc(u.bio||"")}</textarea></div>`:""}
@@ -866,7 +866,7 @@ V.business_social=u=>{const so=socialsOf(u.id),on=Object.entries(so).filter(([k,
     <div class="actions"><button class="btn small" data-act="go" data-arg="planner" type="button">Post</button><button class="btn small ghost" data-act="disconnect" data-arg="${k}" type="button">Disconnect</button></div>`
     :(ui.connectFor===k?`<form data-form="social" data-arg="${k}" novalidate style="display:grid;gap:8px"><input class="inp" id="sc-handle" placeholder="${k} handle or page name"><input class="inp" id="sc-followers" type="number" min="0" placeholder="Current followers (optional)"><div class="err" id="scErr"></div><div class="actions"><button class="btn small primary" type="submit">Save</button><button class="btn small ghost" data-act="cancelconnect" type="button">Cancel</button></div></form>`
       :`<p class="muted" style="font-size:13px">Add your ${k} account so your manager and the team know where to post.</p><div class="actions"><button class="btn small primary" data-act="connect" data-arg="${k}" type="button">Add ${k}</button></div>`)}</div>`}).join("")}</div>
-  <p class="muted" style="font-size:13px;margin-top:12px">Automatic posting and live follower numbers arrive in the next update, when BrandBay signs in to each platform. For now, accounts and follower counts are entered by hand.</p></div>
+  <p class="muted" style="font-size:13px;margin-top:12px">Automatic posting and live follower numbers arrive in the next update, when Collaviya signs in to each platform. For now, accounts and follower counts are entered by hand.</p></div>
   ${on.length?`<div class="card"><h3>Followers by platform</h3>${bars(on.map(([k,v])=>({label:k,value:v.followers,color:SOCIALS[k]})),v=>v.toLocaleString("en-US"))}</div>`:""}`};
 
 V.business_planner=u=>{const so=socialsOf(u.id),on=Object.keys(so).filter(k=>so[k].on);
@@ -882,7 +882,7 @@ V.business_planner=u=>{const so=socialsOf(u.id),on=Object.keys(so).filter(k=>so[
    <div class="field"><label for="p-cap">Caption</label><textarea id="p-cap" placeholder="What do you want to say?"></textarea></div>
    <div class="field"><label for="p-tags">Hashtags</label><input id="p-tags" value="${esc(S.brandkits[u.id]?.hashtags||"")}"></div>
    <div class="err" id="pErr"></div><button class="btn primary" type="submit" style="width:100%">Schedule post</button>
-   <p class="muted" style="font-size:12px;margin-top:8px">BrandBay keeps your schedule. Until automatic posting arrives, post it yourself at the scheduled time and mark it as posted.</p></form>`
+   <p class="muted" style="font-size:12px;margin-top:8px">Collaviya keeps your schedule. Until automatic posting arrives, post it yourself at the scheduled time and mark it as posted.</p></form>`
   :`<div class="card"><h3>New post</h3><div class="empty">Connect at least one account to start posting.<br><br><button class="btn small primary" data-act="go" data-arg="social" type="button">Connect accounts</button></div></div>`}</div>`};
 
 /* ---- influencers: directory + bookings (business, manager, team) ---- */
@@ -919,7 +919,7 @@ V.influencers=u=>{const all=S.users.filter(x=>x.role==="influencer"&&x.status===
   const bks=myBookings().sort((a,b)=>{const o={Uploaded:0,Requested:1,Accepted:2,Reshoot:3};return (o[a.status]??9)-(o[b.status]??9)||b.date.localeCompare(a.date)});
   const review=bks.filter(b=>b.status==="Uploaded").length;
   return head(u.role==="employee"?"Influencer bookings":"Influencers",u.role==="employee"?"Every shoot on the platform":"Book creators to shoot at your place")+
-  `<div class="stats">${stat("Influencers",all.length,"verified on BrandBay")}${stat("Waiting to accept",bks.filter(b=>b.status==="Requested").length)}${stat("Upcoming shoots",bks.filter(b=>b.status==="Accepted").length)}${stat("To review",review,"uploaded content")}</div>
+  `<div class="stats">${stat("Influencers",all.length,"verified on Collaviya")}${stat("Waiting to accept",bks.filter(b=>b.status==="Requested").length)}${stat("Upcoming shoots",bks.filter(b=>b.status==="Accepted").length)}${stat("To review",review,"uploaded content")}</div>
   ${ui.bookFor?bookForm(u):""}
   <div class="card"><div class="chead"><h3>Bookings</h3></div><div class="list">${bks.map(bookingItem).join("")||`<div class="empty">No bookings yet. Pick an influencer below and book a shoot.</div>`}</div></div>
   <div class="card"><div class="chead"><h3>Find influencers</h3><div class="toolbar" style="margin:0"><select data-change="infcat" aria-label="Category">${["All",...INFCATS].map(c=>`<option ${c===ui.infCat?"selected":""}>${c==="All"?"All categories":c}</option>`).join("")}</select><select data-change="infcity" aria-label="City">${["All",...CITIES].map(c=>`<option ${c===ui.infCity?"selected":""}>${c==="All"?"All cities":c}</option>`).join("")}</select></div></div>
@@ -934,14 +934,14 @@ V.influencer_overview=u=>{const bks=myBookings(),nxt=bks.filter(b=>b.status==="A
   const reqs=bks.filter(b=>b.status==="Requested"),todo=bks.filter(b=>b.status==="Accepted"&&b.date<=iso(0)||b.status==="Reshoot");
   const earned=bks.filter(b=>b.status==="Approved").reduce((a,b)=>a+b.fee,0);
   return head(`Hi, ${esc(u.name.split(" ")[0])}`,`${esc(u.handle)} · ${esc(u.followers)} followers`)+
-  (u.status==="Unverified"?`<div class="card" style="border-color:var(--warn)"><b>Your profile is being verified.</b> <span class="muted">Brands can book you once the BrandBay team verifies your account.</span></div>`:"")+
+  (u.status==="Unverified"?`<div class="card" style="border-color:var(--warn)"><b>Your profile is being verified.</b> <span class="muted">Brands can book you once the Collaviya team verifies your account.</span></div>`:"")+
   callBanner(u)+`<div class="stats">${stat("New requests",reqs.length,"accept or decline")}${stat("Upcoming shoots",bks.filter(b=>b.status==="Accepted").length)}${stat("To upload",todo.length)}${stat("Earned",rupee(earned),"from approved shoots")}</div>
   ${nxt?`<div class="next"><span class="label">Your next shoot</span><h3>${esc(bizName(nxt.biz))} · ${nxt.deliverable}</h3><p>📅 ${new Date(nxt.date).toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long"})} at ${nxt.time}</p><p>📍 ${esc(nxt.location)}</p>${nxt.brief?`<p style="font-size:14px">Brief: ${esc(nxt.brief)}</p>`:""}</div>`:""}
   <div class="card"><div class="chead"><h3>New shoot requests (${reqs.length})</h3><button class="btn small" data-act="go" data-arg="bookings" type="button">All shoots</button></div><div class="list">${reqs.map(bookingItem).join("")||`<div class="empty">No new requests. Brands will book you here.</div>`}</div></div>`};
 V.influencer_bookings=u=>{const bks=myBookings().sort((a,b)=>b.date.localeCompare(a.date));const groups=[["To do",bks.filter(b=>["Requested","Accepted","Reshoot"].includes(b.status))],["Waiting for brand review",bks.filter(b=>b.status==="Uploaded")],["Completed",bks.filter(b=>["Approved","Declined","Cancelled"].includes(b.status))]];
   return head("My shoots","Accept, shoot, upload, get paid")+groups.map(([t,l])=>`<div class="card"><h3>${t} (${l.length})</h3><div class="list">${l.map(bookingItem).join("")||`<div class="empty">Nothing here.</div>`}</div></div>`).join("")};
 V.influencer_earnings=u=>{const bks=myBookings().filter(b=>!["Declined","Cancelled"].includes(b.status));const paid=bks.filter(b=>b.status==="Approved").reduce((a,b)=>a+b.fee,0),pend=bks.filter(b=>b.status!=="Approved").reduce((a,b)=>a+b.fee,0);
-  return head("Earnings","The BrandBay team pays you after the brand approves your content")+`<div class="stats" style="grid-template-columns:repeat(3,1fr)">${stat("Approved",rupee(paid),"payment due to you")}${stat("Pending",rupee(pend),"after approval")}${stat("Shoots",bks.length)}</div>
+  return head("Earnings","The Collaviya team pays you after the brand approves your content")+`<div class="stats" style="grid-template-columns:repeat(3,1fr)">${stat("Approved",rupee(paid),"payment due to you")}${stat("Pending",rupee(pend),"after approval")}${stat("Shoots",bks.length)}</div>
   <div class="card"><div class="tablewrap"><table><thead><tr><th>Shoot</th><th>Brand</th><th>Date</th><th>Fee</th><th>Status</th></tr></thead><tbody>${bks.map(b=>`<tr><td><b>${b.deliverable}</b><br><span class="mono muted">${b.id}</span></td><td>${esc(bizName(b.biz))}</td><td>${fdate(b.date)}</td><td class="num">${rupee(b.fee)}</td><td><span class="status s-${b.status}">${b.status}</span></td></tr>`).join("")||`<tr><td colspan="5"><div class="empty">No shoots yet.</div></td></tr>`}</tbody></table></div></div>`};
 
 /* ================= ACTIONS ================= */
@@ -957,12 +957,12 @@ function legalPage(title,intro,sections){return `<div class="wrap"><article clas
 const ul=items=>`<ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>`;
 
 function termsView(){return legalPage("Terms of Use",
-  `These terms explain the rules for using BrandBay, a platform where businesses get their marketing done with social media managers, influencers and the BrandBay team. BrandBay is run by ${ph("company legal name")}. By creating an account, you agree to these terms.`,[
+  `These terms explain the rules for using Collaviya, a platform where businesses get their marketing done with social media managers, influencers and the Collaviya team. Collaviya is run by ${ph("company legal name")}. By creating an account, you agree to these terms.`,[
   ["Your account",ul([
     "You must be at least 18 years old to create an account.",
     "Give accurate details when you register, and keep them up to date.",
     "Keep your password private. You are responsible for what happens under your account.",
-    "Social media managers and influencers can take work only after the BrandBay team verifies their account.",
+    "Social media managers and influencers can take work only after the Collaviya team verifies their account.",
     "We may suspend an account that breaks these terms, gives false information or harms other users."])],
   ["What each role agrees to",`<p><b>Businesses</b> describe their campaign honestly, review drafts and uploads promptly, and are responsible for the offers, prices and claims they ask us to promote.</p>
    <p><b>Social media managers</b> deliver the work they accept, follow the business's brand kit, and only submit content they have the right to use.</p>
@@ -973,19 +973,19 @@ function termsView(){return legalPage("Terms of Use",
     `Once a business has paid for a campaign or shoot, it may use the approved content for its own marketing. ${ph("Confirm content ownership terms with the team")}`])],
   ["Payments",ul([
     "Each campaign request creates an invoice for the agreed budget.",
-    "Prices are in US dollars. Until online payment is added, invoices are paid directly to the BrandBay team, who mark them as paid in the portal.",
-    "When online payment is added, card payments will be handled by Stripe. BrandBay never sees or stores your full card number.",
-    "Influencer fees are paid by the BrandBay team after the business approves the uploaded content.",
+    "Prices are in US dollars. Until online payment is added, invoices are paid directly to the Collaviya team, who mark them as paid in the portal.",
+    "When online payment is added, card payments will be handled by Stripe. Collaviya never sees or stores your full card number.",
+    "Influencer fees are paid by the Collaviya team after the business approves the uploaded content.",
     `Refunds and cancellations: ${ph("refund and cancellation policy")}`])],
   ["Acceptable use",ul([
     "Do not post anything illegal, misleading, hateful, sexually explicit or harmful.",
     "Do not harass other users or share their personal details.",
     "Do not try to access accounts, data or parts of the portal that aren't yours.",
-    "Do not arrange work found on BrandBay outside the platform to avoid its fees.",
+    "Do not arrange work found on Collaviya outside the platform to avoid its fees.",
     "Do not send spam or misleading messages, or post content that breaks copyright or trademark law."])],
-  ["Other platforms","<p>BrandBay helps you market on Instagram, Facebook, YouTube and other platforms. Those platforms have their own rules, which you must also follow. BrandBay is not part of or endorsed by any of them.</p>"],
+  ["Other platforms","<p>Collaviya helps you market on Instagram, Facebook, YouTube and other platforms. Those platforms have their own rules, which you must also follow. Collaviya is not part of or endorsed by any of them.</p>"],
   ["Results","<p>We work hard on every campaign, but we cannot guarantee specific results such as followers, reach, sales or footfall.</p>"],
-  ["Our responsibility",`<p>BrandBay is provided as it is. As far as the law allows, we are not responsible for indirect losses, or for losses caused by other users or third-party platforms. Our total responsibility to you is limited to the amount you paid us in the three months before the claim. ${ph("Have this clause reviewed")}</p>`],
+  ["Our responsibility",`<p>Collaviya is provided as it is. As far as the law allows, we are not responsible for indirect losses, or for losses caused by other users or third-party platforms. Our total responsibility to you is limited to the amount you paid us in the three months before the claim. ${ph("Have this clause reviewed")}</p>`],
   ["Closing your account",`<p>You can ask us to close your account at any time by writing to ${ph("support email")}. Invoices that are already due must still be paid.</p>`],
   ["Changes to these terms","<p>We may update these terms. If the changes are important, we will tell you in the portal before they apply.</p>"],
   ["Law and disputes",`<p>These terms follow the laws of the State of ${ph("state, for example Texas")} and United States federal law. Before going to court, please contact us so we can try to solve the problem together. Disputes that can't be solved this way will be handled by the courts in ${ph("county and state")}.</p>`],
@@ -993,7 +993,7 @@ function termsView(){return legalPage("Terms of Use",
 ])}
 
 function privacyView(){return legalPage("Privacy Policy",
-  `This policy explains what personal information BrandBay collects, why, and who can see it. BrandBay is run by ${ph("company legal name")}. BrandBay is built for businesses and creators in the United States, and we follow the US privacy laws that apply to us, including state laws such as the California Consumer Privacy Act (CCPA).`,[
+  `This policy explains what personal information Collaviya collects, why, and who can see it. Collaviya is run by ${ph("company legal name")}. Collaviya is built for businesses and creators in the United States, and we follow the US privacy laws that apply to us, including state laws such as the California Consumer Privacy Act (CCPA).`,[
   ["What we collect",ul([
     "<b>Account details:</b> name, email, phone number, password (stored only in scrambled form), and your role.",
     "<b>Profile details:</b> for businesses, the business name, industry, social handle and outlet address. For managers and influencers, handle, follower count, niche or category, city and fees.",
@@ -1010,17 +1010,17 @@ function privacyView(){return legalPage("Privacy Policy",
   ["Who can see your information",ul([
     "Other users see your name, business or handle, and the details needed for the work, such as an outlet address for a shoot.",
     "Other users do <b>not</b> see your email or phone number.",
-    "A business's campaigns, invoices and files are visible only to that business, the manager assigned to it, the influencers booked for it, and the BrandBay team.",
-    "The BrandBay team can see all accounts and activity, so it can run and support the platform."])],
-  ["Services we use",`<p>We use trusted providers to run BrandBay. They handle data only to provide their service to us:</p>${ul([
+    "A business's campaigns, invoices and files are visible only to that business, the manager assigned to it, the influencers booked for it, and the Collaviya team.",
+    "The Collaviya team can see all accounts and activity, so it can run and support the platform."])],
+  ["Services we use",`<p>We use trusted providers to run Collaviya. They handle data only to provide their service to us:</p>${ul([
     "<b>Supabase:</b> database, login and file storage.",
     "<b>Vercel:</b> hosts the website.",
     "<b>jsDelivr</b> and <b>Google Fonts:</b> deliver code and fonts to your browser, so they see your internet address.",
     "Later, a payment provider (Stripe) and an email or WhatsApp service, which we will add to this list."])}`],
   ["How long we keep it",`<p>We keep your information while your account is open. When you close your account, we delete or anonymise your personal information within ${ph("number")} days, except records we must keep by law, such as invoices.</p>`],
   ["Your rights",`<p>You can ask to see, download, correct or delete your personal information by writing to ${ph("support email")}. We will reply within 45 days. Depending on your state, you may have more rights, and we will honour them. We will not treat you differently for using any of these rights.</p>`],
-  ["Security","<p>Access is controlled so each person sees only what their role allows, and connections to BrandBay are encrypted. No system is perfectly secure, so tell us right away if you notice anything wrong with your account.</p>"],
-  ["Children","<p>BrandBay is only for people aged 18 or over. We do not knowingly collect information from children under 13, and we will delete it if we learn we have.</p>"],
+  ["Security","<p>Access is controlled so each person sees only what their role allows, and connections to Collaviya are encrypted. No system is perfectly secure, so tell us right away if you notice anything wrong with your account.</p>"],
+  ["Children","<p>Collaviya is only for people aged 18 or over. We do not knowingly collect information from children under 13, and we will delete it if we learn we have.</p>"],
   ["Changes to this policy","<p>If we change this policy in an important way, we will tell you in the portal before it applies.</p>"],
   ["Contact",`<p>Privacy questions: ${ph("support email")}.</p>`]
 ])}
@@ -1061,13 +1061,13 @@ const pushDismissKey=()=>"brandbay-push-dismissed-"+S.current;
 function pushDismissed(){try{return localStorage.getItem(pushDismissKey())==="1"}catch(e){return false}}
 function pushBanner(){
   if(pushDismissed())return "";
-  if(ui.push==="off")return `<div class="card pushcard"><div><b>Get BrandBay alerts on this device</b><p class="muted" style="font-size:14px;margin-top:2px">New shoots, approvals and messages pop up even when the site is closed.</p></div><div class="actions"><button class="btn primary small" data-act="pushon" type="button">Turn on alerts</button><button class="btn ghost small" data-act="pushlater" type="button">Not now</button></div></div>`;
-  if(ui.push==="ios-homescreen")return `<div class="card pushcard"><div><b>Get BrandBay alerts on your iPhone</b><p class="muted" style="font-size:14px;margin-top:2px">Tap <b>Share</b>, then <b>Add to Home Screen</b>. Open BrandBay from your home screen and turn on alerts there.</p></div><div class="actions"><button class="btn ghost small" data-act="pushlater" type="button">Got it</button></div></div>`;
+  if(ui.push==="off")return `<div class="card pushcard"><div><b>Get Collaviya alerts on this device</b><p class="muted" style="font-size:14px;margin-top:2px">New shoots, approvals and messages pop up even when the site is closed.</p></div><div class="actions"><button class="btn primary small" data-act="pushon" type="button">Turn on alerts</button><button class="btn ghost small" data-act="pushlater" type="button">Not now</button></div></div>`;
+  if(ui.push==="ios-homescreen")return `<div class="card pushcard"><div><b>Get Collaviya alerts on your iPhone</b><p class="muted" style="font-size:14px;margin-top:2px">Tap <b>Share</b>, then <b>Add to Home Screen</b>. Open Collaviya from your home screen and turn on alerts there.</p></div><div class="actions"><button class="btn ghost small" data-act="pushlater" type="button">Got it</button></div></div>`;
   return "";
 }
 function pushCard(){const st=ui.push||"unsupported";if(st==="unconfigured")return "";
-  const txt={on:"Alerts are <b>on</b> for this device.",off:"Alerts are <b>off</b> for this device.",blocked:"Alerts are <b>blocked</b> by your browser. Allow notifications for this site in your browser settings, then reload the page.","ios-homescreen":"On iPhone, add BrandBay to your home screen first (Share → Add to Home Screen), then open it from there to turn on alerts.",unsupported:"This browser doesn't support pop-up alerts. Try Chrome, Edge or Safari."}[st];
-  return `<div class="card"><h3>Pop-up alerts</h3><p style="font-size:14px">${txt}</p><p class="muted" style="font-size:13px;margin:6px 0 12px">New shoots, approvals, messages and reminders pop up on this device even when BrandBay is closed.</p>
+  const txt={on:"Alerts are <b>on</b> for this device.",off:"Alerts are <b>off</b> for this device.",blocked:"Alerts are <b>blocked</b> by your browser. Allow notifications for this site in your browser settings, then reload the page.","ios-homescreen":"On iPhone, add Collaviya to your home screen first (Share → Add to Home Screen), then open it from there to turn on alerts.",unsupported:"This browser doesn't support pop-up alerts. Try Chrome, Edge or Safari."}[st];
+  return `<div class="card"><h3>Pop-up alerts</h3><p style="font-size:14px">${txt}</p><p class="muted" style="font-size:13px;margin:6px 0 12px">New shoots, approvals, messages and reminders pop up on this device even when Collaviya is closed.</p>
   ${st==="on"?`<button class="btn small" data-act="pushoff" type="button">Turn off on this device</button>`:st==="off"?`<button class="btn small primary" data-act="pushon" type="button">Turn on alerts</button>`:""}</div>`}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const u=e.data&&e.data.go;if(!u)return;try{const h=decodeURIComponent(new URL(u,location.href).hash.slice(1));if(h)go(h)}catch(_){}});
 
@@ -1205,7 +1205,7 @@ function openCallItem(c,u){const left=c.spots-pickedCount(c),a=myApp(c,u),m=call
   ${c.brief?`<div class="meta">Brief: ${esc(c.brief)}</div>`:""}${act}</div>`}
 
 V.influencer_calls=u=>{
-  if(u.status!=="Active")return head("Find shoots","Paid shoots posted by brands")+`<div class="card" style="border-color:var(--warn)"><b>Your profile is being verified.</b> <span class="muted">You can apply to shoot calls once the BrandBay team verifies your account.</span></div>`;
+  if(u.status!=="Active")return head("Find shoots","Paid shoots posted by brands")+`<div class="card" style="border-color:var(--warn)"><b>Your profile is being verified.</b> <span class="muted">You can apply to shoot calls once the Collaviya team verifies your account.</span></div>`;
   const tab=ui.callTab||"match",open=openForMe(u),list=tab==="all"?open:open.filter(c=>callMatches(c,u));
   const mine=S.apps.filter(a=>a.inf===u.id).map(a=>callOf(a.call)).filter(Boolean);
   return head("Find shoots","Paid shoots posted by brands. Apply, get picked, get paid.")+
@@ -1293,7 +1293,7 @@ const A={
   star:a=>{ui.stars=+a;$$(".starpick button").forEach((b,i)=>b.classList.toggle("on",i<ui.stars))},
   copy:a=>copyText(ui.gen.out[a],"Caption copied"),
   copysummary:a=>{const r=req(a);copyText(`${r.title} (${r.id})\nBusiness: ${bizName(r.biz)}\nStage: ${r.stage}\nManager: ${user(r.pro)?.name||"Not assigned"}\nBudget: ${rupee(r.budget)} · Package: ${r.pkg}\nGoal: ${r.goal}\nDrafts: ${S.drafts.filter(d=>d.req===r.id).length} (${S.drafts.filter(d=>d.req===r.id&&d.status==="Approved").length} approved)`,"Summary copied")},
-  copyreport:()=>{const R=S.requests;copyText(`BrandBay weekly report\nCampaigns: ${R.length} (${STAGES.map(s=>s+" "+R.filter(r=>r.stage===s).length).join(", ")})\nUnassigned: ${R.filter(r=>!r.pro).length}\nCollected: ${rupee(S.invoices.filter(i=>i.status==="Paid").reduce((a,i)=>a+i.amount,0))}\nOutstanding: ${rupee(S.invoices.filter(i=>i.status==="Due").reduce((a,i)=>a+i.amount,0))}\nDrafts pending approval: ${S.drafts.filter(d=>d.status==="Pending").length}`,"Report copied")},
+  copyreport:()=>{const R=S.requests;copyText(`Collaviya weekly report\nCampaigns: ${R.length} (${STAGES.map(s=>s+" "+R.filter(r=>r.stage===s).length).join(", ")})\nUnassigned: ${R.filter(r=>!r.pro).length}\nCollected: ${rupee(S.invoices.filter(i=>i.status==="Paid").reduce((a,i)=>a+i.amount,0))}\nOutstanding: ${rupee(S.invoices.filter(i=>i.status==="Due").reduce((a,i)=>a+i.amount,0))}\nDrafts pending approval: ${S.drafts.filter(d=>d.status==="Pending").length}`,"Report copied")},
   connect:a=>{ui.connectFor=a;render();$("#sc-handle")?.focus()},
   cancelconnect:()=>{ui.connectFor=null;render()},
   disconnect:a=>run(()=>q(sb.from("social_accounts").update({connected:false}).eq("business_id",S.current).eq("platform",a)),a+" removed"),
@@ -1350,9 +1350,9 @@ async function signInAs(email,password,errEl,team){
   const {data,error}=await sb.auth.signInWithPassword({email,password});
   if(error)return E(/invalid login/i.test(error.message)?"Wrong email or password. Check and try again.":friendly(error));
   let p;try{p=await q(sb.from("profiles").select("*").eq("id",data.user.id).single())}catch(e){await sb.auth.signOut();return E(friendly(e))}
-  if(team&&p.role!=="employee"){await sb.auth.signOut();return E("This email isn't a BrandBay team account. Businesses, managers and influencers log in on the main page.")}
+  if(team&&p.role!=="employee"){await sb.auth.signOut();return E("This email isn't a Collaviya team account. Businesses, managers and influencers log in on the main page.")}
   if(!team&&p.role==="employee"){await sb.auth.signOut();return E("Team members log in at the team link ("+TEAM_URL+"). Use 'team login' below.")}
-  if(p.status==="Suspended"){await sb.auth.signOut();return E("This account is suspended. Contact the BrandBay team.")}
+  if(p.status==="Suspended"){await sb.auth.signOut();return E("This account is suspended. Contact the Collaviya team.")}
   await startSession(data.user.id);toast("Welcome, "+p.name.split(" ")[0]+"!");go("overview");
 }
 function forgotView(){return `<div class="wrap"><div class="card auth">
@@ -1362,7 +1362,7 @@ function forgotView(){return `<div class="wrap"><div class="card auth">
   <p class="muted" style="margin-top:16px;font-size:14px">Remembered it? <button class="linkbtn" data-act="go" data-arg="login" type="button">Back to log in</button></p>
 </div></div>`}
 function resetView(){return `<div class="wrap"><div class="card auth">
-  <h2>Set a new password</h2><p class="sub">Choose a new password for your BrandBay account.</p>
+  <h2>Set a new password</h2><p class="sub">Choose a new password for your Collaviya account.</p>
   <form data-form="newpass" novalidate><div class="field"><label for="n-pass">New password</label><input id="n-pass" type="password" placeholder="At least 6 characters" autocomplete="new-password"></div>
   <div class="field"><label for="n-pass2">Type it again</label><input id="n-pass2" type="password" autocomplete="new-password"></div>
   <div class="err" id="nErr"></div><button class="btn primary" type="submit" style="width:100%">Save new password</button></form>
@@ -1374,7 +1374,7 @@ const F={
     if(location.protocol==="file:")return E("Password reset links only work on the live website link, not on a file opened from your computer.");
     const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
     if(error)return E(/rate limit/i.test(error.message)?"Too many reset emails were sent just now. Please wait an hour and try again.":friendly(error));
-    $("#forgotForm").innerHTML=`<div class="empty"><b>Check your email.</b><br>If ${esc(email)} has a BrandBay account, a reset link is on its way. It can take a few minutes.</div>`},
+    $("#forgotForm").innerHTML=`<div class="empty"><b>Check your email.</b><br>If ${esc(email)} has a Collaviya account, a reset link is on its way. It can take a few minutes.</div>`},
   newpass:async()=>{const a=$("#n-pass").value,b=$("#n-pass2").value,E=m=>{$("#nErr").textContent=m};
     if(a.length<6)return E("Password needs at least 6 characters.");if(a!==b)return E("The two passwords don't match.");
     const {data,error}=await sb.auth.updateUser({password:a});
@@ -1473,7 +1473,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ui.showNotif||ui.s
 
 /* ---- start ---- */
 async function boot(){
-  $("#app").innerHTML=`<div class="wrap"><div class="empty" style="margin:60px auto;max-width:420px">Loading BrandBay…</div></div>`;
+  $("#app").innerHTML=`<div class="wrap"><div class="empty" style="margin:60px auto;max-width:420px">Loading Collaviya…</div></div>`;
   sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")go("reset");else if(ev==="SIGNED_OUT"&&S.current){stopLive();S=blank();profile=null;render()}});
   try{const {data:{session}}=await sb.auth.getSession();
     if(!session)await loadPackages();

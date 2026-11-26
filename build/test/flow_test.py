@@ -71,7 +71,7 @@ async def main():
         await login("priya@brandbay.in")
         check("staff are sent to the team login", "team link" in await text("#lErr"))
         await login("ananya@chai.in", team=True)
-        check("non-staff can't use the team login", "isn't a BrandBay team account" in await text("#tErr"))
+        check("non-staff can't use the team login", "isn't a Collaviya team account" in await text("#tErr"))
 
         # --- team ---
         await login("priya@brandbay.in", team=True)

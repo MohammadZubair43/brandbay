@@ -230,6 +230,8 @@ s = rep(s, '`<div class="stats">${stat("New requests",reqs.length', 'callBanner(
 # --- brand name: change build/brand_name.txt and rebuild to rename the whole site ---
 APP_NAME = (ROOT/"build/brand_name.txt").read_text().strip() or "BrandBay"
 s = s.replace("BrandBay", APP_NAME)
+DOMAIN = (ROOT/"build/domain.txt").read_text().strip() if (ROOT/"build/domain.txt").exists() else "brandbay.in"
+s = s.replace("brandbay.in", DOMAIN)
 s = s.replace("text-anchor='middle'%3EB%3C", "text-anchor='middle'%3E" + APP_NAME[0].upper() + "%3C")
 out = SITE/"index.html"
 out.parent.mkdir(exist_ok=True)

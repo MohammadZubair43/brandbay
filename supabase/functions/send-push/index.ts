@@ -1,4 +1,4 @@
-// BrandBay "send-push" function (Supabase Edge Function).
+// Collaviya "send-push" function (Supabase Edge Function).
 // The database calls this for every new notification; it pops the message up on the user's devices.
 // Secrets to set in Supabase (Edge Functions -> Secrets):
 //   PUSH_SECRET        same random text as in private.config 'push_secret'
@@ -35,7 +35,7 @@ export async function handle(req) {
   try { msg = await req.json(); } catch { return Response.json({ error: "Bad JSON" }, { status: 400 }); }
   const subs = Array.isArray(msg.subscriptions) ? msg.subscriptions : [];
   const payload = JSON.stringify({
-    title: "BrandBay",
+    title: "Collaviya",
     body: String(msg.body || "You have a new update").slice(0, 300),
     url: `${SITE}/#${encodeURIComponent(String(msg.link || "overview")).replace(/%2D/g, "-")}`,
     tag: msg.tag || undefined,

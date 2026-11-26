@@ -1,10 +1,10 @@
-# BrandBay
+# Collaviya
 
-**Live site: [brandbay.vercel.app](https://brandbay.vercel.app)**
+**Live site: [collaviya.com](https://collaviya.com)** (also [brandbay.vercel.app](https://brandbay.vercel.app))
 
-BrandBay is one platform for a brand's whole marketing. A business (a restaurant, gym, salon or shop) posts what it needs. Social media managers create the content, influencers are booked to shoot at the business, and the BrandBay team keeps everything on track. All of it happens in one portal, with one login per person.
+Collaviya is one platform for a brand's whole marketing. A business (a restaurant, gym, salon or shop) posts what it needs. Social media managers create the content, influencers are booked to shoot at the business, and the Collaviya team keeps everything on track. All of it happens in one portal, with one login per person.
 
-> "BrandBay" is a working name. The final name (for example Collavya) and domain are still being decided. The name is set in one place in the build, so renaming the site takes a few minutes.
+> Formerly "BrandBay" (working name). The name is set in `build/brand_name.txt` and the domain in `build/domain.txt`.
 
 ---
 
@@ -33,7 +33,7 @@ BrandBay is one platform for a brand's whole marketing. A business (a restaurant
 | **Business** | A restaurant, gym, shop or any brand that wants marketing done | Register on the main site |
 | **Social Media Manager** | Freelancers who create content and run campaigns | Register on the main site, then the team verifies them |
 | **Influencer** | Creators who get booked to shoot at a business | Register on the main site, then the team verifies them |
-| **BrandBay Team** | Employees who run the platform | **Team login** link at the bottom of the site. Nobody can register as an employee; an admin upgrades the account (see [Setting up from scratch](#setting-up-from-scratch)). |
+| **Collaviya Team** | Employees who run the platform | **Team login** link at the bottom of the site. Nobody can register as an employee; an admin upgrades the account (see [Setting up from scratch](#setting-up-from-scratch)). |
 
 Everyone uses the same portal and the same data, but each role sees its own dashboard and only the information it's allowed to see.
 
@@ -72,7 +72,7 @@ Everyone uses the same portal and the same data, but each role sees its own dash
 - **Shoot calendar, earnings, profile**
 - New influencers see a "being verified" notice until the team approves them
 
-### BrandBay Team (team login)
+### Collaviya Team (team login)
 - **Operations desk:** unassigned requests, people waiting for verification, uploads waiting for review, activity feed
 - **All requests:** search, filter, assign a manager, change the stage
 - **Packages:** add, edit, hide or delete packages per industry. They appear on the home page and in new requests straight away.
@@ -143,6 +143,7 @@ supabase/
   006_chat_50mb.sql
   007_usd_packages.sql
   008_shoot_calls.sql
+  009_rename_collaviya.sql
   functions/send-push/index.ts   the pop-up alerts sender (Supabase Edge Function)
   test/                    database rule tests (run on a local Postgres)
 build/                     source code that builds index.html (run: python3 build/assemble.py)
@@ -168,6 +169,7 @@ Each update was run once in **Supabase → SQL Editor**, in this order. A new pr
 | `006_chat_50mb.sql` | Chat file limit 10 MB → 50 MB | ✅ Applied |
 | `007_usd_packages.sql` | Packages per industry (team-managed), $100 minimum budget, notifications in $ | ✅ Applied |
 | `008_shoot_calls.sql` | Open shoot calls: businesses post, creators apply, business picks (each pick becomes a booking) | ✅ Applied |
+| `009_rename_collaviya.sql` | Renames Collaviya to Collaviya in every message the database sends | ⏳ Run once |
 
 ---
 
@@ -232,7 +234,7 @@ Report issues with a **screenshot and the steps to repeat them**.
 
 ## Updating the site
 
-Every push to `main` deploys to [brandbay.vercel.app](https://brandbay.vercel.app) automatically.
+Every push to `main` deploys to [collaviya.com](https://collaviya.com) automatically.
 
 ```bash
 cd ~/brandbay
@@ -274,7 +276,7 @@ Only needed for a brand-new Supabase project.
 | **Email delivery from our own address** (signup confirmation, password reset) | ⏳ Needs the domain and a business email. Until then Supabase's built-in sender is used, which is limited to a few emails per hour. |
 | **Bigger uploads for raw videos** (several GB) | ⏳ Needs the Supabase Pro plan |
 | **Automatic deletion of old chat files** | ⏳ Waiting for the deletion rule |
-| AI captions and hashtags (Gemini or GPT) | Later |
+| AI captions and hashtags (Gemini or GPT) | Paused for now |
 | Canva integration | Later |
 | WhatsApp alerts | Later |
 | Mobile app | Later |
@@ -287,7 +289,6 @@ Only needed for a brand-new Supabase project.
 
 | Decision | Why it matters |
 |---|---|
-| **Final name and domain** (Collavya?) | Needed for the business email, email setup and platform approvals. "BrandBay" is already used by other companies in this field. |
 | **Postproxy: go ahead?** | Unlocks real posting and analytics without waiting weeks for approvals |
 | **Supabase Pro** ($25/month) | Bigger uploads, daily backups, no pausing after 7 idle days |
 | **Chat file deletion rule** | 30 days, after the campaign ends, or none |

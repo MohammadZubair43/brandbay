@@ -7,6 +7,12 @@ PushManager.prototype.getSubscription=async function(){return window.__sub};
 PushManager.prototype.subscribe=async function(o){window.__subscribeKeyLen=o.applicationServerKey.length;
   window.__sub={endpoint:'https://fcm.googleapis.com/fcm/send/test-device',toJSON(){return{endpoint:this.endpoint,keys:{p256dh:'P',auth:'A'}}},async unsubscribe(){window.__sub=null;return true}};return window.__sub};
 """
+# always test the newest build: pushsite = the real site, nokey = the same site before alerts are set up
+import shutil,pathlib
+_k=pathlib.Path("build/vapid_public.txt").read_text().strip()
+for _d in ["/home/claude/.pgtest/pushsite","/home/claude/.pgtest/nokey"]:
+    shutil.rmtree(_d,ignore_errors=True); shutil.copytree("site",_d)
+_n=pathlib.Path("/home/claude/.pgtest/nokey/index.html"); _n.write_text(_n.read_text().replace(_k,"__VAPID_PUBLIC_KEY__"))
 srv=subprocess.Popen([sys.executable,"-m","http.server","8766","-d","/home/claude/.pgtest/pushsite"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 srv2=subprocess.Popen([sys.executable,"-m","http.server","8767","-d","/home/claude/.pgtest/nokey"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
 ok=[]
@@ -25,13 +31,13 @@ async def main():
     p=await ctx.new_page(); errs=[]; p.on("pageerror",lambda e:errs.append(str(e)))
     E=p.evaluate
     await register(p,"http://localhost:8766/")
-    check("overview offers 'Turn on alerts'", await p.is_visible("text=Get BrandBay alerts on this device"))
+    check("overview offers 'Turn on alerts'", await p.is_visible("text=Get Collaviya alerts on this device"))
     check("manifest + app icon linked", await E("!!document.querySelector('link[rel=manifest]') && !!document.querySelector('link[rel=apple-touch-icon]')"))
     await p.click("[data-act=pushon]"); await p.wait_for_timeout(900)
     check("the right server key was used", await E("window.__subscribeKeyLen")==65)
     check("device saved for this user", await E("__mock.calls.some(c=>c[0]==='rpc'&&c[1]==='save_push_subscription'&&c[2].p_endpoint.includes('test-device'))"))
     check("background helper (sw.js) is installed", await E("navigator.serviceWorker.getRegistration('/').then(r=>!!r)"))
-    check("banner disappears once alerts are on", not await p.is_visible("text=Get BrandBay alerts on this device"))
+    check("banner disappears once alerts are on", not await p.is_visible("text=Get Collaviya alerts on this device"))
     await E("go('settings')"); await p.wait_for_timeout(200)
     check("settings shows 'Alerts are on'", await p.is_visible("text=Alerts are"))
     await p.click("[data-act=pushoff]"); await p.wait_for_timeout(600)
@@ -50,7 +56,7 @@ async def main():
     p=await ctx.new_page(); await register(p,"http://localhost:8766/")
     await p.click("[data-act=pushlater]"); await p.wait_for_timeout(200)
     await p.reload(); await p.wait_for_timeout(900)
-    check("'Not now' is remembered after reload", not await p.is_visible("text=Get BrandBay alerts on this device"))
+    check("'Not now' is remembered after reload", not await p.is_visible("text=Get Collaviya alerts on this device"))
     await ctx.close()
     # iPhone in Safari (not added to home screen)
     ctx=await br.new_context(user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",viewport={"width":390,"height":844})
@@ -62,7 +68,7 @@ async def main():
     # current build without the key yet: no alerts UI at all (safe to deploy before setup)
     ctx=await br.new_context(); await setup(ctx); p=await ctx.new_page(); await register(p,"http://localhost:8767/")
     await p.evaluate("go('settings')"); await p.wait_for_timeout(200)
-    check("before setup: no alerts banner or card shown", not await p.is_visible("text=Get BrandBay alerts") and not await p.is_visible("text=Pop-up alerts"))
+    check("before setup: no alerts banner or card shown", not await p.is_visible("text=Get Collaviya alerts") and not await p.is_visible("text=Pop-up alerts"))
     await br.close()
 asyncio.run(main()); srv.terminate(); srv2.terminate()
 print(f"{sum(ok)}/{len(ok)} passed")
