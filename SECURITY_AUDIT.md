@@ -67,7 +67,7 @@ We reproduced both on a test copy with Supabase's default permissions. For examp
 - **Website tests** (`build/test/`): 9 browser test sets click through every role.
 
 ## Recommended next steps
-1. **Run `010_security_hardening.sql` on the live database** (Supabase → SQL Editor). The last line should show `false | false`.
+1. ✅ `010_security_hardening.sql` applied on the live database on 28 Nov 2026 (check returned `false | false`).
 2. Turn **email confirmation** back on once the domain email is set up, so nobody can sign up with someone else's email.
 3. Turn on **2FA** for the Vercel, Supabase and GitHub accounts.
 4. Re-run this audit after every database update. The tests make it a few minutes' work.

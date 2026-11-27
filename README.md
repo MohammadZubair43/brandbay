@@ -1,6 +1,6 @@
 # Collaviya
 
-**Live site: [collaviya.com](https://collaviya.com)** (also [brandbay.vercel.app](https://brandbay.vercel.app))
+**Live site: [www.collaviya.com](https://www.collaviya.com)** (also [brandbay.vercel.app](https://brandbay.vercel.app))
 
 Collaviya is one platform for a brand's whole marketing. A business (a restaurant, gym, salon or shop) posts what it needs. Social media managers create the content, influencers are booked to shoot at the business, and the Collaviya team keeps everything on track. All of it happens in one portal, with one login per person.
 
@@ -175,7 +175,7 @@ Each update was run once in **Supabase → SQL Editor**, in this order. A new pr
 | `007_usd_packages.sql` | Packages per industry (team-managed), $100 minimum budget, notifications in $ | ✅ Applied |
 | `008_shoot_calls.sql` | Open shoot calls: businesses post, creators apply, business picks (each pick becomes a booking) | ✅ Applied |
 | `009_rename_collaviya.sql` | Renames BrandBay to Collaviya in every message the database sends | ✅ Applied |
-| `010_security_hardening.sql` | Security fixes from the audit: internal functions locked, directory read-only (see [SECURITY_AUDIT.md](SECURITY_AUDIT.md)) | ⏳ Run once |
+| `010_security_hardening.sql` | Security fixes from the audit: internal functions locked, directory read-only (see [SECURITY_AUDIT.md](SECURITY_AUDIT.md)) | ✅ Applied |
 
 ---
 
