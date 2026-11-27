@@ -131,7 +131,10 @@ The Supabase **publishable** key inside `index.html` is meant to be public. Neve
 ## What's in this repo
 
 ```
-index.html                 the whole website
+index.html                 the website core (home page, login, shared screens)
+js/                        each role's screens (business, pro, influencer, employee), loaded only after login
+vercel.json                caching rules (role files are cached for a year; their names change when they change)
+SECURITY_AUDIT.md          RLS and security audit
 sw.js                      background helper for pop-up alerts
 manifest.webmanifest       app name and icons for "Add to Home Screen"
 icon-192.png, icon-512.png, apple-touch-icon.png
@@ -144,11 +147,13 @@ supabase/
   007_usd_packages.sql
   008_shoot_calls.sql
   009_rename_collaviya.sql
+  010_security_hardening.sql
   functions/send-push/index.ts   the pop-up alerts sender (Supabase Edge Function)
   test/                    database rule tests (run on a local Postgres)
 build/                     source code that builds index.html (run: python3 build/assemble.py)
   brand_name.txt           the site name: change it and rebuild to rename everything
   calls.js, packages.js, push.js, legal.js, live_core.js, live_actions.js
+  split.js                 splits each role's screens into js/ (needs Node.js)
   templates/               sw.js and manifest templates
   test/                    browser tests (Playwright)
 ```
@@ -169,11 +174,15 @@ Each update was run once in **Supabase → SQL Editor**, in this order. A new pr
 | `006_chat_50mb.sql` | Chat file limit 10 MB → 50 MB | ✅ Applied |
 | `007_usd_packages.sql` | Packages per industry (team-managed), $100 minimum budget, notifications in $ | ✅ Applied |
 | `008_shoot_calls.sql` | Open shoot calls: businesses post, creators apply, business picks (each pick becomes a booking) | ✅ Applied |
-| `009_rename_collaviya.sql` | Renames Collaviya to Collaviya in every message the database sends | ⏳ Run once |
+| `009_rename_collaviya.sql` | Renames BrandBay to Collaviya in every message the database sends | ✅ Applied |
+| `010_security_hardening.sql` | Security fixes from the audit: internal functions locked, directory read-only (see [SECURITY_AUDIT.md](SECURITY_AUDIT.md)) | ⏳ Run once |
 
 ---
 
 ## Security: who can see what
+
+Full audit with every table and the fixes made: [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
+
 
 These rules are enforced by the database and were tested with simulated users:
 

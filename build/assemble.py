@@ -233,9 +233,47 @@ s = s.replace("BrandBay", APP_NAME)
 DOMAIN = (ROOT/"build/domain.txt").read_text().strip() if (ROOT/"build/domain.txt").exists() else "brandbay.in"
 s = s.replace("brandbay.in", DOMAIN)
 s = s.replace("text-anchor='middle'%3EB%3C", "text-anchor='middle'%3E" + APP_NAME[0].upper() + "%3C")
+# --- speed: role screens load on demand, chat messages load on demand ---
+s = rep(s, '''  else{
+    let body;
+    if(route.startsWith("c-")){''', '''  else if(!roleReady(u.role)){app.innerHTML=loadingView("Loading…");loadRole(u.role).then(render,e=>{app.innerHTML=loadingView(esc(e.message)+` <button class="btn small" data-act="go" data-arg="${route}" type="button">Try again</button>`)})}
+  else{
+    let body;
+    if(needsMsgs()&&!S.msgsLoaded){ensureMessages();body=loadingView("Loading messages…")}
+    else if(route.startsWith("c-")){''')
+s = s.replace('<link rel="preconnect" href="https://fonts.googleapis.com">',
+  '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://cdn.jsdelivr.net">\n<link rel="preconnect" href="https://wmyztofammiyhklyhyoa.supabase.co" crossorigin>', 1)
 out = SITE/"index.html"
 out.parent.mkdir(exist_ok=True)
+import subprocess, json, hashlib, shutil, tempfile
+jsdir = SITE/"js"
+shutil.rmtree(jsdir, ignore_errors=True)
+m = re.search(r"<script>\n(.*?)</script>", s, re.S)
+chunks = {}
+if m and "function render(){" in m.group(1):
+    with tempfile.TemporaryDirectory() as td:
+        src, dst = pathlib.Path(td, "in.js"), pathlib.Path(td, "out.json")
+        src.write_text(m.group(1))
+        res = subprocess.run(["node", str(ROOT/"build/split.js"), str(src), str(dst)], capture_output=True, text=True)
+        if res.returncode == 0:
+            print(res.stdout.strip())
+            data = json.loads(dst.read_text())
+            jsdir.mkdir(parents=True, exist_ok=True)
+            for role, code in data["chunks"].items():
+                h = hashlib.sha256(code.encode()).hexdigest()[:10]
+                name = f"js/{role}.{h}.js"
+                (SITE/name).write_text("/* " + APP_NAME + ": " + role + " screens, loaded after login */\n" + code + "\n")
+                chunks[role] = name
+            s = s[:m.start(1)] + data["core"] + s[m.end(1):]
+        else:
+            print("split skipped (node/acorn unavailable): everything stays in index.html", res.stderr.strip()[:200])
+s = s.replace("const CHUNKS=__CHUNKS__;", "const CHUNKS=" + json.dumps(chunks) + ";", 1)
+assert "__CHUNKS__" not in s
 out.write_text(s)
+# cache rules for Vercel: role files have a content hash in their name, so they can be cached for a year
+(SITE/"vercel.json").write_text(json.dumps({"headers": [
+  {"source": "/js/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}
+]}, indent=2) + "\n")
 for t in ["sw.js", "manifest.webmanifest"]:
     (SITE/t).write_text((ROOT/"build/templates"/t).read_text().replace("BrandBay", APP_NAME))
 print("built", out, len(s), "bytes")

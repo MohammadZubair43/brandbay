@@ -12,6 +12,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D63A6E'/%3E%3Ctext x='16' y='22' font-size='16' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
 <title>Collaviya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://wmyztofammiyhklyhyoa.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -365,6 +367,27 @@ function friendly(e){const m=(e&&(e.message||e.error_description))||"";
   return m||"Something went wrong. Please try again."}
 function mapProfile(p){return{id:p.id,name:p.name,email:p.email||"",phone:p.phone||"",role:p.role,status:p.status,company:p.company,industry:p.industry,address:p.address,handle:p.handle,followers:p.followers,rate:p.rate,bio:p.bio,niche:p.niche,category:p.category,city:p.city,dept:p.dept,joined:dOnly(p.created_at)}}
 
+/* ---- load only what's needed ----
+   Each role's screens live in their own file (js/<role>.<hash>.js) and load after login.
+   Chat messages load only on the Messages page and inside a campaign. */
+const CHUNKS={"business": "js/business.a861498b85.js", "pro": "js/pro.8cf8e0ea07.js", "influencer": "js/influencer.a1799014ad.js", "employee": "js/employee.a99617bddc.js"};const chunkState={};
+function loadRole(r){if(!CHUNKS[r]||chunkState[r]===true)return Promise.resolve();if(chunkState[r])return chunkState[r];
+  return chunkState[r]=new Promise((ok,no)=>{const el=document.createElement("script");el.src=CHUNKS[r];el.async=true;
+    el.onload=()=>{chunkState[r]=true;ok()};
+    el.onerror=()=>{chunkState[r]=null;el.remove();no(new Error("Couldn't load this page. Check your internet and try again."))};
+    document.head.appendChild(el)})}
+const roleReady=r=>!CHUNKS[r]||chunkState[r]===true;
+const needsMsgs=()=>route==="messages"||route.startsWith("c-");
+const mapMsg=(m,ref)=>({req:ref.get(m.campaign_id),from:m.sender_id,text:m.body||"",file:m.file_path||"",fname:m.file_name||"",fsize:m.file_size||0,at:m.created_at});
+let msgsLoading=null;
+function ensureMessages(){if(S.msgsLoaded||msgsLoading)return;
+  const uid=S.current,ref=new Map(S.requests.map(x=>[x.dbid,x.id]));
+  msgsLoading=q(sb.from("messages").select("*").order("id"))
+    .then(rows=>{if(S.current===uid){S.messages=rows.map(m=>mapMsg(m,ref));S.msgsLoaded=true}})
+    .catch(e=>{console.error(e);S.msgsLoaded=true;toast(friendly(e))})
+    .finally(()=>{msgsLoading=null;render()})}
+const loadingView=t=>`<div class="empty" style="padding:48px 0" role="status">${t}</div>`;
+
 async function loadAll(){
   const uid=S.current;if(!uid){S=blank();return}
   const staff=profile&&profile.role==="employee"&&profile.status==="Active";
@@ -372,7 +395,7 @@ async function loadAll(){
     q(sb.from(staff?"profiles":"directory").select("*")),
     q(sb.from("campaigns").select("*")),
     q(sb.from("drafts").select("*").order("id")),
-    q(sb.from("messages").select("*").order("id")),
+    needsMsgs()?q(sb.from("messages").select("*").order("id")):Promise.resolve([]),
     q(sb.from("invoices").select("*")),
     q(sb.from("reviews").select("*")),
     q(sb.from("brand_kits").select("*")),
@@ -380,7 +403,7 @@ async function loadAll(){
     q(sb.from("posts").select("*").order("id")),
     q(sb.from("bookings").select("*")),
     q(sb.from("notifications").select("*").order("id",{ascending:false}).limit(50)),
-    q(sb.from("activity").select("*").order("id",{ascending:false}).limit(200)),
+    staff?q(sb.from("activity").select("*").order("id",{ascending:false}).limit(200)):Promise.resolve([]),
     q(sb.from("brand_files").select("*").order("id",{ascending:false})),
     // shoot calls (update 008): if that update isn't in the database yet, the rest of the site still works
     q(sb.from("shoot_calls").select("*").order("id",{ascending:false})).catch(()=>[]),
@@ -392,7 +415,7 @@ async function loadAll(){
   if(profile)N.users.push(mapProfile(profile));
   N.requests=camps.map(c=>({id:c.ref,dbid:c.id,biz:c.business_id,pro:c.manager_id,title:c.title,goal:c.goal||"—",audience:c.audience||"",pkg:c.package,platforms:c.platforms||[],services:c.services||[],budget:c.budget,stage:c.stage,created:dOnly(c.created_at),deadline:c.deadline||dOnly(c.created_at),notes:c.notes||"",research:Object.assign({audience:"",competitors:"",hashtags:""},c.research||{})}));
   N.drafts=drafts.map(d=>({id:"D"+d.id,dbid:d.id,req:ref.get(d.campaign_id),pro:d.manager_id,type:d.type,platform:d.platform,caption:d.caption,hashtags:d.hashtags||"",date:d.post_date,status:d.status,feedback:d.feedback||""}));
-  N.messages=msgs.map(m=>({req:ref.get(m.campaign_id),from:m.sender_id,text:m.body||"",file:m.file_path||"",fname:m.file_name||"",fsize:m.file_size||0,at:m.created_at}));
+  N.messages=msgs.map(m=>mapMsg(m,ref));N.msgsLoaded=needsMsgs();
   N.brandfiles=bfiles.map(f=>({id:f.id,biz:f.business_id,path:f.path,name:f.name,size:f.size,by:f.uploaded_by,at:f.created_at}));
   N.invoices=invs.map(i=>({id:i.ref,dbid:i.id,req:ref.get(i.campaign_id),biz:i.business_id,amount:i.amount,status:i.status,due:i.due}));
   N.reviews=revs.map(r=>({req:ref.get(r.campaign_id)||"",pro:r.manager_id,biz:r.business_id,stars:r.stars,text:r.body||"",at:dOnly(r.created_at)}));
@@ -421,6 +444,7 @@ function stopLive(){if(live){sb.removeChannel(live);live=null}}
 
 async function startSession(uid){
   profile=await q(sb.from("profiles").select("*").eq("id",uid).single());
+  loadRole(profile.role).catch(()=>{});
   S.current=uid;await loadAll();startLive();refreshPush(true);
 }
 async function endSession(){stopLive();await disablePush(true);await sb.auth.signOut();ui.push=undefined;ui.callTab="match";ui.callForm=false;ui.applyFor=null;profile=null;S=blank();loadPackages().then(()=>render())}
@@ -554,9 +578,11 @@ function render(){
   else if(route==="register")app.innerHTML=registerView();
   else if(route==="team")app.innerHTML=teamView();
   else if(!u)app.innerHTML=homeView();
+  else if(!roleReady(u.role)){app.innerHTML=loadingView("Loading…");loadRole(u.role).then(render,e=>{app.innerHTML=loadingView(esc(e.message)+` <button class="btn small" data-act="go" data-arg="${route}" type="button">Try again</button>`)})}
   else{
     let body;
-    if(route.startsWith("c-")){const r=req(route.slice(2));body=r&&canSee(r)?detailView(r):`<div class="empty">This campaign doesn't exist or you don't have access to it.</div>`}
+    if(needsMsgs()&&!S.msgsLoaded){ensureMessages();body=loadingView("Loading messages…")}
+    else if(route.startsWith("c-")){const r=req(route.slice(2));body=r&&canSee(r)?detailView(r):`<div class="empty">This campaign doesn't exist or you don't have access to it.</div>`}
     else{const fn=V[u.role+"_"+route]||V[route];body=fn?fn(u):V[u.role+"_overview"](u)}
     const nav=NAV[u.role];
     app.innerHTML=`<div class="wrap shell"><nav class="side" aria-label="Sections"><div class="me"><span class="av" style="cursor:default">${initials(u.name)}</span><div><b>${esc(u.company||u.name)}</b><span class="tag ${roleTag(u.role)}">${ROLES[u.role]}</span></div></div>
@@ -664,124 +690,45 @@ function approveActions(d){
 const V={};
 
 /* ---- business ---- */
-V.business_overview=u=>{
-  const mine=myReqs(),pend=S.drafts.filter(d=>req(d.req)?.biz===u.id&&d.status==="Pending"),due=S.invoices.filter(i=>i.biz===u.id&&i.status==="Due");
-  const an=mine.map(analytics).filter(Boolean);const series=an.length?an[0].reach.map((_,i)=>an.reduce((a,x)=>a+x.reach[i],0)):null;
-  const upcoming=S.drafts.filter(d=>req(d.req)?.biz===u.id&&d.status==="Approved"&&d.date>=iso(0)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
-  return head(`${mine.length?"Welcome back":"Welcome"}, ${esc(u.name.split(" ")[0])}`,esc(u.company),`<button class="btn primary" data-act="go" data-arg="new" type="button">New request</button>`)+
-  `<div class="stats">${stat("Active campaigns",mine.filter(r=>r.stage!=="Live").length,`${mine.length} total`)}${stat("Awaiting approval",pend.length,"posts to review")}${stat("Reach, 14 days",series?series.reduce((a,b)=>a+b,0).toLocaleString("en-US"):"—")}${stat("Amount due",rupee(due.reduce((a,i)=>a+i.amount,0)),`${due.length} invoice${due.length===1?"":"s"}`)}</div>
-  <div class="cols"><div class="card"><div class="chead"><h3>Daily reach across campaigns</h3><span class="muted" style="font-size:13px">Last 14 days</span></div>${series?lineChart(series,dayLabels(14)):`<div class="empty">Live reach numbers appear once your social accounts are linked to Collaviya. That arrives in the next update.</div>`}</div>
-  <div class="card"><h3>Coming up next</h3><div class="list">${upcoming.length?upcoming.map(d=>`<div class="row"><div class="thumb th-${d.type}" style="width:44px;font-size:9px">${d.type}</div><div style="min-width:0"><b style="font-size:14px">${fdate(d.date)} · ${d.platform}</b><div class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.caption)}</div></div></div>`).join(""):`<div class="empty">No approved posts scheduled yet.</div>`}</div></div></div>
-  <div class="card"><div class="chead"><h3>Your campaigns</h3><button class="btn small" data-act="go" data-arg="campaigns" type="button">View all</button></div><div class="list">${mine.slice(0,3).map(r=>reqCard(r)).join("")||`<div class="empty">No campaigns yet.</div>`}</div></div>`};
 
-V.business_campaigns=u=>{const mine=myReqs().sort((a,b)=>b.id.localeCompare(a.id));const list=ui.campFilter==="All"?mine:mine.filter(r=>r.stage===ui.campFilter);
-  return head("My campaigns","",`<button class="btn primary" data-act="go" data-arg="new" type="button">New request</button>`)+
-  `<div class="card"><div class="tabs" style="margin-bottom:14px">${["All",...STAGES].map(s=>`<button type="button" data-act="campfilter" data-arg="${s}" aria-pressed="${ui.campFilter===s}">${s} (${s==="All"?mine.length:mine.filter(r=>r.stage===s).length})</button>`).join("")}</div>
-  <div class="list">${list.map(r=>reqCard(r)).join("")||`<div class="empty">No campaigns in this stage.</div>`}</div></div>`};
 
-V.business_new=u=>head("New campaign request","Tell us what you need")+`<form class="card" data-form="newreq" novalidate>
-  ${reqPackageField(u)}
-  <div class="two"><div class="field"><label for="q-title">Campaign name</label><input id="q-title" placeholder="e.g. Christmas offer promo"></div><div class="field"><label for="q-deadline">Target date</label><input id="q-deadline" type="date" value="${iso(21)}" min="${iso(1)}"></div></div>
-  <div class="field"><label for="q-goal">What do you want to achieve?</label><textarea id="q-goal" placeholder="e.g. 500 new followers and more walk-ins this month"></textarea></div>
-  <div class="field"><label for="q-aud">Who is your target audience?</label><input id="q-aud" placeholder="e.g. Women 25–40 in Hyderabad who shop online" value="${esc(S.brandkits[u.id]?.audience||"")}"></div>
-  <div class="field"><span class="flabel">Platforms</span><div class="checks">${PLATFORMS.map((p,i)=>`<label><input type="checkbox" name="plat" value="${p}" ${i===0?"checked":""}>${p}</label>`).join("")}</div></div>
-  <div class="field"><span class="flabel">Services needed</span><div class="checks">${SERVICES.map((s,i)=>`<label><input type="checkbox" name="svc" value="${s}" ${i<2?"checked":""}>${s}</label>`).join("")}</div></div>
-  <div class="two"><div class="field"><label for="q-budget">Budget ($)</label><input id="q-budget" type="number" min="100" step="50" value="${defaultBudget(u)}"></div><div class="field"><label for="q-notes">Anything else? (optional)</label><input id="q-notes" placeholder="Reference accounts, offers, shoot locations…"></div></div>
-  <div class="err" id="qErr"></div><button class="btn primary" type="submit">Submit request</button></form>`;
 
-V.business_approvals=u=>{const ds=S.drafts.filter(d=>req(d.req)?.biz===u.id);const pend=ds.filter(d=>d.status==="Pending"),done=ds.filter(d=>d.status!=="Pending").slice(-6).reverse();
-  return head("Content approvals","Review before it goes live")+`<div class="card"><h3>Waiting for you (${pend.length})</h3><div class="list">${pend.map(d=>draftItem(d,approveActions(d))).join("")||`<div class="empty">Nothing to review. New drafts from your pro appear here.</div>`}</div></div>
-  <div class="card"><h3>Recently reviewed</h3><div class="list">${done.map(d=>draftItem(d)).join("")||`<div class="empty">No reviewed drafts yet.</div>`}</div></div>`};
 
-V.business_billing=u=>{const inv=S.invoices.filter(i=>i.biz===u.id).sort((a,b)=>b.id.localeCompare(a.id));const paid=inv.filter(i=>i.status==="Paid").reduce((a,i)=>a+i.amount,0),due=inv.filter(i=>i.status==="Due").reduce((a,i)=>a+i.amount,0);
-  return head("Billing","Invoices and payments")+`<div class="stats" style="grid-template-columns:repeat(3,1fr)">${stat("Total billed",rupee(paid+due))}${stat("Paid",rupee(paid))}${stat("Due",rupee(due))}</div>
-  <div class="card"><div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Campaign</th><th>Amount</th><th>Due date</th><th>Status</th><th></th></tr></thead><tbody>
-  ${inv.map(i=>`<tr><td class="mono">${i.id}</td><td><button class="linkbtn" data-act="go" data-arg="c-${i.req}" type="button">${esc(req(i.req)?.title||i.req)}</button></td><td class="num">${rupee(i.amount)}</td><td>${fdate(i.due)}</td><td><span class="status s-${i.status==="Due"&&i.due<iso(0)?"Overdue":i.status}">${i.status==="Due"&&i.due<iso(0)?"Overdue":i.status}</span></td><td>${i.status==="Due"?`<span class="muted" style="font-size:13px">Awaiting payment</span>`:`<span class="muted" style="font-size:13px">Received</span>`}</td></tr>`).join("")||`<tr><td colspan="6"><div class="empty">No invoices yet.</div></td></tr>`}
-  </tbody></table></div><p class="muted" style="font-size:13px;margin-top:12px">Online payment is coming in the next update. For now, pay the Collaviya team directly and they will mark the invoice as paid here.</p></div>`};
 
-V.business_brandkit=u=>{const k=S.brandkits[u.id]||{tone:"Friendly",colors:["#D63A6E","#17152B","#FFFFFF"],hashtags:"",audience:"",dos:"",donts:""};
-  return head("Brand kit","Shared with your managers and booked influencers")+`<form class="card" data-form="brandkit" novalidate>
-  <div class="two"><div class="field"><label for="bk-tone">Brand voice</label><select id="bk-tone">${["Warm & friendly","Energetic & motivating","Premium & elegant","Fun & quirky","Professional & trusted","Friendly"].map(t=>`<option ${t===k.tone?"selected":""}>${t}</option>`).join("")}</select></div>
-  <div class="field"><span class="flabel">Brand colors</span><div class="swatches">${k.colors.map((c,i)=>`<input type="color" id="bk-c${i}" value="${c}" aria-label="Brand color ${i+1}">`).join("")}</div></div></div>
-  <div class="field"><label for="bk-tags">Brand hashtags</label><input id="bk-tags" value="${esc(k.hashtags)}" placeholder="#YourBrand #YourCity"></div>
-  <div class="field"><label for="bk-aud">Target audience</label><input id="bk-aud" value="${esc(k.audience)}"></div>
-  <div class="two"><div class="field"><label for="bk-dos">Do's</label><textarea id="bk-dos">${esc(k.dos)}</textarea></div><div class="field"><label for="bk-donts">Don'ts</label><textarea id="bk-donts">${esc(k.donts)}</textarea></div></div>
-  <button class="btn primary" type="submit">Save brand kit</button></form>`+brandFilesCard(u.id,true)};
+
+
+
+
+
+
 
 /* ---- pro ---- */
-V.pro_overview=u=>{const mine=myReqs(),open=S.requests.filter(r=>!r.pro),fix=S.drafts.filter(d=>d.pro===u.id&&d.status==="Changes"),up=S.drafts.filter(d=>d.pro===u.id&&d.status==="Approved"&&d.date>=iso(0)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
-  const earned=mine.reduce((a,r)=>a+r.budget*.6,0),rt=rating(u.id);
-  return head(`Hi, ${esc(u.name.split(" ")[0])}`,esc(u.handle||""),`<button class="btn primary" data-act="go" data-arg="market" type="button">Find campaigns</button>`)+
-  (u.status==="Unverified"?`<div class="card" style="border-color:var(--warn)"><b>Your profile is being verified.</b> <span class="muted">You can pick up campaigns once the Collaviya team verifies your account.</span></div>`:"")+`<div class="stats">${stat("Open campaigns",open.length,"ready to accept")}${stat("My campaigns",mine.length,`${mine.filter(r=>r.stage==="Live").length} live`)}${stat("Rating",rt?rt.toFixed(1)+" / 5":"New",`${S.reviews.filter(r=>r.pro===u.id).length} reviews`)}${stat("Earnings (est.)",rupee(earned),"60% of budgets")}</div>
-  <div class="cols2"><div class="card"><h3>Needs your fix (${fix.length})</h3><div class="list">${fix.map(d=>draftItem(d,`<div class="actions"><button class="btn small" data-act="resubmit" data-arg="${d.id}" type="button">Mark as fixed and resubmit</button></div>`)).join("")||`<div class="empty">No change requests. Nice work.</div>`}</div></div>
-  <div class="card"><h3>Scheduled posts</h3><div class="list">${up.map(d=>`<div class="row"><div class="thumb th-${d.type}" style="width:44px;font-size:9px">${d.type}</div><div style="min-width:0"><b style="font-size:14px">${fdate(d.date)} · ${esc(bizName(req(d.req).biz))}</b><div class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.caption)}</div></div></div>`).join("")||`<div class="empty">Nothing scheduled yet.</div>`}</div></div></div>
-  <div class="card"><div class="chead"><h3>Best matches for you</h3><button class="btn small" data-act="go" data-arg="market" type="button">See all</button></div><div class="list">${open.sort((a,b)=>matchScore(u,b)-matchScore(u,a)).slice(0,2).map(r=>reqCard(r,`<div class="actions"><span class="score">${matchScore(u,r)}% match</span></div>`)).join("")||`<div class="empty">No open campaigns right now.</div>`}</div></div>`};
 
-V.pro_market=u=>{let open=S.requests.filter(r=>!r.pro);const q=ui.mkSearch.toLowerCase();
-  open=open.filter(r=>(r.title+" "+bizName(r.biz)+" "+r.goal).toLowerCase().includes(q)).filter(r=>ui.mkPlat==="All"||r.platforms.includes(ui.mkPlat)).filter(r=>r.budget>=ui.mkMin).sort((a,b)=>matchScore(u,b)-matchScore(u,a));
-  return head("Find campaigns","Marketplace")+`<div class="card"><div class="toolbar"><input class="inp" id="mk-q" placeholder="Search by brand, title or goal" value="${esc(ui.mkSearch)}" data-input="mk"><select id="mk-p" data-change="mkplat" aria-label="Platform">${["All",...PLATFORMS].map(p=>`<option ${p===ui.mkPlat?"selected":""}>${p}</option>`).join("")}</select><select id="mk-b" data-change="mkmin" aria-label="Minimum budget">${[0,500,1000,2500].map(b=>`<option value="${b}" ${b==ui.mkMin?"selected":""}>${b?"Budget ≥ "+rupee(b):"Any budget"}</option>`).join("")}</select></div>
-  <div class="list">${open.map(r=>reqCard(r,`<div class="actions"><span class="score">${matchScore(u,r)}% match</span><span class="muted" style="font-size:13px">Your estimated payout ${rupee(r.budget*.6)}</span><span class="spacer"></span><button class="btn small primary" data-act="accept" data-arg="${r.id}" type="button">Accept campaign</button></div>`)).join("")||`<div class="empty">No campaigns match these filters.</div>`}</div></div>`};
 
-V.pro_mywork=u=>{const mine=myReqs();const list=ui.proTab==="active"?mine.filter(r=>r.stage!=="Live"):mine.filter(r=>r.stage==="Live");
-  return head("My campaigns")+`<div class="card"><div class="tabs" style="margin-bottom:14px"><button type="button" data-act="protab" data-arg="active" aria-pressed="${ui.proTab==="active"}">In progress (${mine.filter(r=>r.stage!=="Live").length})</button><button type="button" data-act="protab" data-arg="live" aria-pressed="${ui.proTab==="live"}">Live (${mine.filter(r=>r.stage==="Live").length})</button></div>
-  <div class="list">${list.map(r=>reqCard(r,r.stage!=="Live"?`<div class="actions"><button class="btn small" data-act="advance" data-arg="${r.id}" type="button">Move to ${STAGES[STAGES.indexOf(r.stage)+1]}</button><button class="btn small primary" data-act="go" data-arg="c-${r.id}" type="button">Submit content</button></div>`:"")).join("")||`<div class="empty">${ui.proTab==="active"?"No campaigns in progress. Accept one from Find campaigns.":"None of your campaigns are live yet."}</div>`}</div></div>`};
+
+
+
 
 const TONES={"Warm & friendly":{open:["Good vibes only ✨","Made with love, served with a smile.","Your new favourite spot is waiting."],cta:["Drop by today!","Tag someone you'd bring along 👇","See you soon!"]},
   "Energetic & motivating":{open:["No excuses. Just results. 💪","Today is the day you start.","Stronger every single day."],cta:["Book your free trial now!","Comment 'IN' if you're ready 🔥","Let's go!"]},
   "Premium & elegant":{open:["Crafted for those who notice the details.","Elegance, redefined.","Timeless pieces for timeless moments."],cta:["Explore the collection.","Book a private viewing.","Discover more at the link in bio."]},
   "Fun & quirky":{open:["Plot twist: this is your sign 😜","Warning: highly addictive.","Okay but have you tried this yet?"],cta:["Tag your partner in crime!","Don't say we didn't warn you.","Slide into our DMs 😉"]}};
-V.pro_studio=u=>{const g=ui.gen;
-  return head("Caption helper","Write captions and hashtags faster")+`<div class="cols"><form class="card" data-form="gen" novalidate>
-  <div class="two"><div class="field"><label for="g-brand">Brand</label><input id="g-brand" value="${esc(g?.brand||"Your Brand")}"></div><div class="field"><label for="g-plat">Platform</label><select id="g-plat">${PLATFORMS.slice(0,5).map(p=>`<option ${g?.plat===p?"selected":""}>${p}</option>`).join("")}</select></div></div>
-  <div class="field"><label for="g-topic">What's the post about?</label><input id="g-topic" value="${esc(g?.topic||"Weekend brunch combo at $14.99")}"></div>
-  <div class="two"><div class="field"><label for="g-tone">Tone</label><select id="g-tone">${Object.keys(TONES).map(t=>`<option ${g?.tone===t?"selected":""}>${t}</option>`).join("")}</select></div><div class="field"><label for="g-city">City (for hashtags)</label><input id="g-city" value="${esc(g?.city||"Austin")}"></div></div>
-  <button class="btn primary" type="submit">Generate captions</button></form>
-  <div class="card"><h3>Suggestions</h3><div class="out">${g?g.out.map((c,i)=>`<div class="item"><p class="caption">${esc(c)}</p><div class="actions"><button class="btn small" data-act="copy" data-arg="${i}" type="button">Copy</button></div></div>`).join(""):`<div class="empty">Fill in the details and press Generate. You'll get three captions with hashtags.</div>`}</div></div></div>`};
 
-V.pro_earnings=u=>{const mine=myReqs();const rows=mine.map(r=>{const inv=S.invoices.filter(i=>i.req===r.id),paid=inv.filter(i=>i.status==="Paid").reduce((a,i)=>a+i.amount,0);return{r,share:r.budget*.6,released:paid*.6}});
-  const tot=rows.reduce((a,x)=>a+x.share,0),rel=rows.reduce((a,x)=>a+x.released,0);
-  return head("Earnings","Your share is 60% of each campaign budget")+`<div class="stats" style="grid-template-columns:repeat(3,1fr)">${stat("Total earnings",rupee(tot))}${stat("Released",rupee(rel),"after client payment")}${stat("Pending",rupee(tot-rel))}</div>
-  <div class="card"><div class="tablewrap"><table><thead><tr><th>Campaign</th><th>Brand</th><th>Stage</th><th>Your share</th><th>Released</th></tr></thead><tbody>${rows.map(x=>`<tr><td><button class="linkbtn" data-act="go" data-arg="c-${x.r.id}" type="button">${esc(x.r.title)}</button></td><td>${esc(bizName(x.r.biz))}</td><td><span class="status s-${x.r.stage}">${x.r.stage}</span></td><td class="num">${rupee(x.share)}</td><td class="num">${rupee(x.released)}</td></tr>`).join("")||`<tr><td colspan="5"><div class="empty">Accept a campaign to start earning.</div></td></tr>`}</tbody></table></div></div>`};
+
+
 
 /* ---- employee ---- */
-V.employee_overview=u=>{const R=S.requests,paid=S.invoices.filter(i=>i.status==="Paid").reduce((a,i)=>a+i.amount,0),due=S.invoices.filter(i=>i.status==="Due").reduce((a,i)=>a+i.amount,0),unv=S.users.filter(x=>x.status==="Unverified");
-  return head("Operations desk",`${esc(u.name)} · ${esc(u.dept||"")}`)+`<div class="stats">${stat("Needs a pro",R.filter(r=>!r.pro).length,"unassigned requests")}${stat("In progress",R.filter(r=>r.stage==="Research"||r.stage==="Content").length)}${stat("Live",R.filter(r=>r.stage==="Live").length)}${stat("Collected",rupee(paid),rupee(due)+" outstanding")}</div>
-  <div class="cols2"><div class="card"><h3>Campaigns by stage</h3>${bars(STAGES.map(s=>({label:s,value:R.filter(r=>r.stage===s).length})),v=>v)}</div>
-  <div class="card"><h3>Needs attention</h3><div class="list">
-   ${R.filter(r=>!r.pro).map(r=>`<div class="row" style="justify-content:space-between;flex-wrap:wrap"><span><b>${esc(r.title)}</b><br><span class="muted" style="font-size:13px">${esc(bizName(r.biz))} · no pro assigned</span></span><button class="btn small primary" data-act="go" data-arg="match" type="button">Assign</button></div>`).join("")}
-   ${S.bookings.filter(b=>b.status==="Uploaded").map(b=>`<div class="row" style="justify-content:space-between;flex-wrap:wrap"><span><b>${esc(user(b.inf).name)} · ${b.deliverable}</b><br><span class="muted" style="font-size:13px">${esc(bizName(b.biz))} · uploaded, needs review</span></span><button class="btn small" data-act="go" data-arg="bookings" type="button">Review</button></div>`).join("")}
-   ${unv.map(x=>`<div class="row" style="justify-content:space-between;flex-wrap:wrap"><span><b>${esc(x.name)}</b><br><span class="muted" style="font-size:13px">${ROLES[x.role]} · waiting for verification</span></span><button class="btn small okb" data-act="verify" data-arg="${x.id}" type="button">Verify</button></div>`).join("")}
-   ${!R.filter(r=>!r.pro).length&&!unv.length?`<div class="empty">Everything is handled.</div>`:""}</div></div></div>
-  <div class="card"><div class="chead"><h3>Recent activity</h3><button class="btn small" data-act="go" data-arg="activity" type="button">Full log</button></div>${feed(S.activity.slice(0,6))}</div>`};
 
-V.employee_requests=u=>{const pros=S.users.filter(x=>x.role==="pro"&&x.status==="Active");const q=ui.reqSearch.toLowerCase();
-  const list=[...S.requests].sort((a,b)=>b.id.localeCompare(a.id)).filter(r=>(r.title+" "+r.id+" "+bizName(r.biz)).toLowerCase().includes(q)).filter(r=>ui.reqStage==="All"||r.stage===ui.reqStage);
-  return head("All requests","",`<button class="btn small" data-act="copyreport" type="button">Copy weekly report</button>`)+`<div class="card"><div class="toolbar"><input class="inp" id="rq-q" placeholder="Search by title, ID or business" value="${esc(ui.reqSearch)}" data-input="rq"><select data-change="reqstage" aria-label="Stage filter">${["All",...STAGES].map(s=>`<option ${s===ui.reqStage?"selected":""}>${s}</option>`).join("")}</select></div>
-  <div class="tablewrap"><table><thead><tr><th>Request</th><th>Business</th><th>Package</th><th>Budget</th><th>Due</th><th>Assigned manager</th><th>Stage</th></tr></thead><tbody>
-  ${list.map(r=>`<tr><td><button class="linkbtn" data-act="go" data-arg="c-${r.id}" type="button">${esc(r.title)}</button><br><span class="mono muted">${r.id}</span></td><td>${esc(bizName(r.biz))}</td><td>${r.pkg}</td><td class="num">${rupee(r.budget)}</td><td>${fdate(r.deadline)}</td>
-  <td><select class="tsel" data-change="assign" data-arg="${r.id}" aria-label="Assign pro for ${r.id}"><option value="">Unassigned</option>${pros.map(p=>`<option value="${p.id}" ${p.id===r.pro?"selected":""}>${esc(p.name)}</option>`).join("")}</select></td>
-  <td><select class="tsel" data-change="stage" data-arg="${r.id}" aria-label="Stage for ${r.id}">${STAGES.map(s=>`<option ${s===r.stage?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")||`<tr><td colspan="7"><div class="empty">No requests match.</div></td></tr>`}
-  </tbody></table></div></div>`};
 
-V.employee_match=u=>{const open=S.requests.filter(r=>!r.pro),pros=S.users.filter(x=>x.role==="pro"&&x.status==="Active");
-  return head("Manager matching","Best social media manager for each open request")+(open.length?open.map(r=>`<div class="card"><div class="chead"><div><h3 style="margin:0">${esc(r.title)}</h3><div class="meta"><span>${esc(bizName(r.biz))}</span><span>${esc(user(r.biz)?.industry||"")}</span><span class="num">${rupee(r.budget)}</span></div></div><button class="btn small" data-act="go" data-arg="c-${r.id}" type="button">Open</button></div>
-  <div class="tablewrap"><table><thead><tr><th>Manager</th><th>Niche</th><th>Followers</th><th>Rating</th><th>Match</th><th></th></tr></thead><tbody>${pros.map(p=>({p,s:matchScore(p,r)})).sort((a,b)=>b.s-a.s).map(({p,s},i)=>`<tr><td><b>${esc(p.name)}</b><br><span class="mono muted">${esc(p.handle)}</span></td><td>${esc(p.niche)}</td><td class="num">${esc(p.followers)}</td><td><span class="stars">${starStr(rating(p.id))}</span></td><td><span class="score">${s}%</span>${i===0?` <span class="tag t-biz">Best</span>`:""}</td><td><button class="btn small ${i===0?"primary":""}" data-act="assignbtn" data-arg="${r.id}|${p.id}" type="button">Assign</button></td></tr>`).join("")}</tbody></table></div></div>`).join(""):`<div class="card"><div class="empty">All requests have a pro assigned.</div></div>`)};
 
-V.employee_users=u=>{const list=S.users.filter(x=>ui.userRole==="All"||x.role===ui.userRole);
-  return head("Users",`${S.users.length} registered`)+`<div class="card"><div class="tabs" style="margin-bottom:14px">${["All","business","pro","influencer","employee"].map(r=>`<button type="button" data-act="userrole" data-arg="${r}" aria-pressed="${ui.userRole===r}">${r==="All"?"All":ROLES[r]} (${r==="All"?S.users.length:S.users.filter(x=>x.role===r).length})</button>`).join("")}</div>
-  <div class="tablewrap"><table><thead><tr><th>Name</th><th>Role</th><th>Contact</th><th>Details</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody>
-  ${list.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><span class="tag ${roleTag(x.role)}">${ROLES[x.role]}</span></td><td><span class="mono">${esc(x.email)}</span><br><span class="muted" style="font-size:13px">${esc(x.phone||"")}</span></td><td>${esc(x.role==="business"?`${x.company} · ${x.industry}`:x.role==="pro"?`${x.handle} · ${x.niche}`:x.role==="influencer"?`${x.handle} · ${x.followers} · ${x.category}, ${x.city}`:x.dept)}</td><td>${fdate(x.joined)}</td><td><span class="status s-${x.status}">${x.status}</span></td>
-  <td>${x.id===u.id?"":x.status==="Unverified"?`<button class="btn small okb" data-act="verify" data-arg="${x.id}" type="button">Verify</button>`:x.status==="Active"?`<button class="btn small ghost" data-act="suspend" data-arg="${x.id}" type="button">Suspend</button>`:`<button class="btn small" data-act="verify" data-arg="${x.id}" type="button">Reactivate</button>`}</td></tr>`).join("")}
-  </tbody></table></div></div>`};
 
-V.employee_revenue=u=>{const inv=S.invoices,paid=inv.filter(i=>i.status==="Paid").reduce((a,i)=>a+i.amount,0),due=inv.filter(i=>i.status==="Due").reduce((a,i)=>a+i.amount,0);
-  const byBiz=S.users.filter(x=>x.role==="business").map(b=>({label:b.company,value:inv.filter(i=>i.biz===b.id).reduce((a,i)=>a+i.amount,0)})).filter(x=>x.value);
-  const byPkg=[...new Set(S.requests.map(r=>r.pkg))].map(p=>({label:p,value:S.requests.filter(r=>r.pkg===p).reduce((a,r)=>a+r.budget,0)})).filter(x=>x.value);
-  return head("Revenue","Platform earns 40% of each campaign")+`<div class="stats">${stat("Total billed",rupee(paid+due))}${stat("Collected",rupee(paid))}${stat("Outstanding",rupee(due))}${stat("Platform margin",rupee((paid+due)*.4),"40% of billed")}</div>
-  <div class="cols2"><div class="card"><h3>Billed by business</h3>${bars(byBiz,rupee)}</div><div class="card"><h3>Budget by package</h3>${bars(byPkg,rupee)}</div></div>
-  <div class="card"><h3>All invoices</h3><div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Business</th><th>Campaign</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${[...inv].sort((a,b)=>b.id.localeCompare(a.id)).map(i=>`<tr><td class="mono">${i.id}</td><td>${esc(bizName(i.biz))}</td><td><button class="linkbtn" data-act="go" data-arg="c-${i.req}" type="button">${esc(req(i.req)?.title||i.req)}</button></td><td class="num">${rupee(i.amount)}</td><td>${fdate(i.due)}</td><td><span class="status s-${i.status}">${i.status}</span></td><td>${i.status==="Due"?`<div class="actions"><button class="btn small okb" data-act="markpaid" data-arg="${i.id}" type="button">Mark paid</button><button class="btn small" data-act="remind" data-arg="${i.id}" type="button">Send reminder</button></div>`:""}</td></tr>`).join("")}</tbody></table></div></div>`};
 
-V.employee_activity=u=>head("Activity log","Everything that happened on the platform")+`<div class="card">${feed(S.activity)}</div>`;
+
+
+
+
+
+
 function feed(items){return items.length?`<div class="feed">${items.map(a=>`<div><i></i><span>${esc(a.text)}<small>${ago(a.at)}${a.req?` · <button class="linkbtn" style="font-weight:600;font-size:12px" data-act="go" data-arg="c-${a.req}" type="button">${a.req}</button>`:""}</small></span></div>`).join("")}</div>`:`<div class="empty">No activity yet.</div>`}
 
 /* ---- shared: calendar, messages, settings ---- */
@@ -856,34 +803,9 @@ function detailView(r){
 
 /* ---- business: social accounts & planner ---- */
 function socialsOf(id){if(!S.socials[id]){S.socials[id]={};Object.keys(SOCIALS).forEach(k=>S.socials[id][k]={on:false})}return S.socials[id]}
-V.business_social=u=>{const so=socialsOf(u.id),on=Object.entries(so).filter(([k,v])=>v.on);
-  const total=on.reduce((a,[k,v])=>a+v.followers,0),wk=on.reduce((a,[k,v])=>a+v.growth,0);
-  const sched=myPosts().filter(p=>p.status==="Scheduled").length+S.drafts.filter(d=>req(d.req)?.biz===u.id&&d.status==="Approved"&&d.date>=iso(0)).length;
-  return head("Social accounts","Manage all your social media from one place",`<button class="btn primary" data-act="go" data-arg="planner" type="button">Schedule a post</button>`)+
-  `<div class="stats">${stat("Total followers",total.toLocaleString("en-US"),`+${wk.toLocaleString("en-US")} this week`)}${stat("Connected accounts",on.length+" / "+Object.keys(SOCIALS).length)}${stat("Posts scheduled",sched)}${stat("Influencer shoots",myBookings().filter(b=>b.status==="Accepted"||b.status==="Requested").length,"upcoming")}</div>
-  <div class="card"><h3>Your accounts</h3><div class="social">${Object.keys(SOCIALS).map(k=>{const a=so[k]||{on:false};return `<div class="plat"><div class="row"><span class="pl-ic" style="background:${SOCIALS[k]}">${k[0]}</span><div style="min-width:0;flex:1"><b>${k}</b><div class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.on?esc(a.handle):"Not connected"}</div></div><span class="status s-${a.on?"Connected":"Off"}">${a.on?"Connected":"Off"}</span></div>
-    ${a.on?`<div><span class="big num">${a.followers.toLocaleString("en-US")}</span> <span class="muted" style="font-size:13px">followers</span></div>${a.growth?`<span class="up">▲ ${a.growth} this week</span>`:`<span class="muted" style="font-size:12px">Entered by hand</span>`}
-    <div class="actions"><button class="btn small" data-act="go" data-arg="planner" type="button">Post</button><button class="btn small ghost" data-act="disconnect" data-arg="${k}" type="button">Disconnect</button></div>`
-    :(ui.connectFor===k?`<form data-form="social" data-arg="${k}" novalidate style="display:grid;gap:8px"><input class="inp" id="sc-handle" placeholder="${k} handle or page name"><input class="inp" id="sc-followers" type="number" min="0" placeholder="Current followers (optional)"><div class="err" id="scErr"></div><div class="actions"><button class="btn small primary" type="submit">Save</button><button class="btn small ghost" data-act="cancelconnect" type="button">Cancel</button></div></form>`
-      :`<p class="muted" style="font-size:13px">Add your ${k} account so your manager and the team know where to post.</p><div class="actions"><button class="btn small primary" data-act="connect" data-arg="${k}" type="button">Add ${k}</button></div>`)}</div>`}).join("")}</div>
-  <p class="muted" style="font-size:13px;margin-top:12px">Automatic posting and live follower numbers arrive in the next update, when Collaviya signs in to each platform. For now, accounts and follower counts are entered by hand.</p></div>
-  ${on.length?`<div class="card"><h3>Followers by platform</h3>${bars(on.map(([k,v])=>({label:k,value:v.followers,color:SOCIALS[k]})),v=>v.toLocaleString("en-US"))}</div>`:""}`};
 
-V.business_planner=u=>{const so=socialsOf(u.id),on=Object.keys(so).filter(k=>so[k].on);
-  const own=myPosts().map(p=>({...p,src:"You"})),fromMgr=S.drafts.filter(d=>req(d.req)?.biz===u.id&&d.status==="Approved").map(d=>({id:d.id,platform:d.platform,type:d.type,caption:d.caption,hashtags:d.hashtags,date:d.date,time:"—",status:d.date<iso(0)?"Posted":"Scheduled",src:user(d.pro)?.name||"Manager",mgr:true}));
-  const all=[...own,...fromMgr].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const up=all.filter(p=>p.status==="Scheduled"),past=all.filter(p=>p.status==="Posted").reverse();
-  const row=p=>`<div class="item"><div class="draft"><div class="thumb th-${p.type}">${p.type}</div><div style="display:grid;gap:6px;min-width:0"><div class="hd"><div class="meta"><b style="color:var(--ink)">${esc(p.platform)}</b><span>${fdate(p.date)}${p.time!=="—"?", "+p.time:""}</span><span>By ${esc(p.src)}</span></div><span class="status s-${p.status}">${p.status}</span></div><p class="caption">${esc(p.caption)}</p>${p.hashtags?`<div class="meta" style="color:var(--info)">${esc(p.hashtags)}</div>`:""}
-    ${!p.mgr&&p.status==="Scheduled"?`<div class="actions"><button class="btn small okb" data-act="postnow" data-arg="${p.id}" type="button">Mark as posted</button><button class="btn small ghost" data-act="delpost" data-arg="${p.id}" type="button">Delete</button></div>`:""}</div></div></div>`;
-  return head("Post planner","Create and schedule your own posts")+`<div class="cols"><div style="display:grid;gap:20px;min-width:0"><div class="card"><h3>Scheduled (${up.length})</h3><div class="list">${up.map(row).join("")||`<div class="empty">Nothing scheduled. Create a post with the form.</div>`}</div></div>
-  <div class="card"><h3>Published</h3><div class="list">${past.slice(0,5).map(row).join("")||`<div class="empty">No published posts yet.</div>`}</div></div></div>
-  ${on.length?`<form class="card" data-form="post" novalidate><h3>New post</h3>
-   <div class="two"><div class="field"><label for="p-plat">Platform</label><select id="p-plat" data-change="ptypes">${on.map(k=>`<option>${k}</option>`).join("")}</select></div><div class="field"><label for="p-type">Type</label><select id="p-type">${typeOptions(on[0])}</select></div></div>
-   <div class="two"><div class="field"><label for="p-date">Date</label><input id="p-date" type="date" value="${iso(1)}" min="${iso(0)}"></div><div class="field"><label for="p-time">Time</label><input id="p-time" type="time" value="18:00"></div></div>
-   <div class="field"><label for="p-cap">Caption</label><textarea id="p-cap" placeholder="What do you want to say?"></textarea></div>
-   <div class="field"><label for="p-tags">Hashtags</label><input id="p-tags" value="${esc(S.brandkits[u.id]?.hashtags||"")}"></div>
-   <div class="err" id="pErr"></div><button class="btn primary" type="submit" style="width:100%">Schedule post</button>
-   <p class="muted" style="font-size:12px;margin-top:8px">Collaviya keeps your schedule. Until automatic posting arrives, post it yourself at the scheduled time and mark it as posted.</p></form>`
-  :`<div class="card"><h3>New post</h3><div class="empty">Connect at least one account to start posting.<br><br><button class="btn small primary" data-act="go" data-arg="social" type="button">Connect accounts</button></div></div>`}</div>`};
+
+
 
 /* ---- influencers: directory + bookings (business, manager, team) ---- */
 function bookingItem(b){const u=me(),i=user(b.inf),mine=u.role!=="influencer";
@@ -927,22 +849,12 @@ V.influencers=u=>{const all=S.users.filter(x=>x.role==="influencer"&&x.status===
    <div class="chips"><span class="chip">${esc(x.category)}</span><span class="chip">${esc(x.city)}</span></div><p class="muted" style="font-size:13px">${esc(x.bio)}</p>
    <dl><dt>Followers</dt><dd>${esc(x.followers)}</dd><dt>Fee per shoot</dt><dd>${rupee(x.rate)}</dd><dt>Shoots done</dt><dd>${S.bookings.filter(b=>b.inf===x.id&&b.status==="Approved").length}</dd></dl>
    <button class="btn small primary" data-act="book" data-arg="${x.id}" type="button">Book a shoot</button></div>`).join("")||`<div class="empty">No influencers match these filters.</div>`}</div></div>`};
-V.employee_bookings=V.influencers;
+
 
 /* ---- influencer portal ---- */
-V.influencer_overview=u=>{const bks=myBookings(),nxt=bks.filter(b=>b.status==="Accepted"&&b.date>=iso(0)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
-  const reqs=bks.filter(b=>b.status==="Requested"),todo=bks.filter(b=>b.status==="Accepted"&&b.date<=iso(0)||b.status==="Reshoot");
-  const earned=bks.filter(b=>b.status==="Approved").reduce((a,b)=>a+b.fee,0);
-  return head(`Hi, ${esc(u.name.split(" ")[0])}`,`${esc(u.handle)} · ${esc(u.followers)} followers`)+
-  (u.status==="Unverified"?`<div class="card" style="border-color:var(--warn)"><b>Your profile is being verified.</b> <span class="muted">Brands can book you once the Collaviya team verifies your account.</span></div>`:"")+
-  callBanner(u)+`<div class="stats">${stat("New requests",reqs.length,"accept or decline")}${stat("Upcoming shoots",bks.filter(b=>b.status==="Accepted").length)}${stat("To upload",todo.length)}${stat("Earned",rupee(earned),"from approved shoots")}</div>
-  ${nxt?`<div class="next"><span class="label">Your next shoot</span><h3>${esc(bizName(nxt.biz))} · ${nxt.deliverable}</h3><p>📅 ${new Date(nxt.date).toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long"})} at ${nxt.time}</p><p>📍 ${esc(nxt.location)}</p>${nxt.brief?`<p style="font-size:14px">Brief: ${esc(nxt.brief)}</p>`:""}</div>`:""}
-  <div class="card"><div class="chead"><h3>New shoot requests (${reqs.length})</h3><button class="btn small" data-act="go" data-arg="bookings" type="button">All shoots</button></div><div class="list">${reqs.map(bookingItem).join("")||`<div class="empty">No new requests. Brands will book you here.</div>`}</div></div>`};
-V.influencer_bookings=u=>{const bks=myBookings().sort((a,b)=>b.date.localeCompare(a.date));const groups=[["To do",bks.filter(b=>["Requested","Accepted","Reshoot"].includes(b.status))],["Waiting for brand review",bks.filter(b=>b.status==="Uploaded")],["Completed",bks.filter(b=>["Approved","Declined","Cancelled"].includes(b.status))]];
-  return head("My shoots","Accept, shoot, upload, get paid")+groups.map(([t,l])=>`<div class="card"><h3>${t} (${l.length})</h3><div class="list">${l.map(bookingItem).join("")||`<div class="empty">Nothing here.</div>`}</div></div>`).join("")};
-V.influencer_earnings=u=>{const bks=myBookings().filter(b=>!["Declined","Cancelled"].includes(b.status));const paid=bks.filter(b=>b.status==="Approved").reduce((a,b)=>a+b.fee,0),pend=bks.filter(b=>b.status!=="Approved").reduce((a,b)=>a+b.fee,0);
-  return head("Earnings","The Collaviya team pays you after the brand approves your content")+`<div class="stats" style="grid-template-columns:repeat(3,1fr)">${stat("Approved",rupee(paid),"payment due to you")}${stat("Pending",rupee(pend),"after approval")}${stat("Shoots",bks.length)}</div>
-  <div class="card"><div class="tablewrap"><table><thead><tr><th>Shoot</th><th>Brand</th><th>Date</th><th>Fee</th><th>Status</th></tr></thead><tbody>${bks.map(b=>`<tr><td><b>${b.deliverable}</b><br><span class="mono muted">${b.id}</span></td><td>${esc(bizName(b.biz))}</td><td>${fdate(b.date)}</td><td class="num">${rupee(b.fee)}</td><td><span class="status s-${b.status}">${b.status}</span></td></tr>`).join("")||`<tr><td colspan="5"><div class="empty">No shoots yet.</div></td></tr>`}</tbody></table></div></div>`};
+
+
+
 
 /* ================= ACTIONS ================= */
 /* ================= TERMS & PRIVACY (draft for review) ================= */
@@ -1110,12 +1022,7 @@ function pkgForm(p){p=p||{niche:NICHES[0],name:"",price:"",period:"month",descri
   <div class="field"><label for="pk-desc">Short description</label><input id="pk-desc" value="${esc(p.description)}" placeholder="e.g. 12 posts + 4 reels a month on 2 platforms"></div>
   <div class="field"><label for="pk-feat">What's included (one per line)</label><textarea id="pk-feat" placeholder="12 posts a month&#10;4 reels&#10;Monthly report">${esc(p.features.join("\n"))}</textarea></div>
   <div class="err" id="pkErr"></div><button class="btn primary" type="submit">${p.id?"Save changes":"Add package"}</button></form>`}
-V.employee_packages=u=>{const groups=NICHES.map(n=>[n,S.packages.filter(p=>p.niche===n).sort((a,b)=>a.sort-b.sort||a.price-b.price)]).filter(([,l])=>l.length);
-  return head("Packages","Prices per industry, shown on the website and in new requests",ui.pkgEdit?"":`<button class="btn primary" data-act="pkgnew" type="button">New package</button>`)+
-  (ui.pkgEdit?pkgForm(ui.pkgEdit==="new"?null:S.packages.find(p=>String(p.id)===String(ui.pkgEdit))):"")+
-  (groups.length?groups.map(([n,l])=>`<div class="card"><h3>${esc(n)}</h3><div class="tablewrap"><table><thead><tr><th>Package</th><th>Price</th><th>Included</th><th>Status</th><th></th></tr></thead><tbody>${l.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted" style="font-size:13px">${esc(p.description)}</span></td><td class="num">${rupee(p.price)} <span class="muted">${PERIODS[p.period]||""}</span></td><td style="font-size:13px">${p.features.length} item${p.features.length===1?"":"s"}</td><td><span class="status s-${p.active?"Active":"Off"}">${p.active?"On website":"Hidden"}</span></td>
-  <td><div class="actions" style="flex-wrap:nowrap"><button class="btn small" data-act="pkgedit" data-arg="${p.id}" type="button">Edit</button><button class="btn small ghost" data-act="pkgtoggle" data-arg="${p.id}" type="button">${p.active?"Hide":"Show"}</button><button class="btn small ghost" data-act="pkgdel" data-arg="${p.id}" type="button">Delete</button></div></td></tr>`).join("")}</tbody></table></div></div>`).join("")
-  :`<div class="card"><div class="empty">No packages yet. Click <b>New package</b> to add the first one, for example "Growth" for Restaurants at $499 a month. Until then, clients see a "Get a quote" option.</div></div>`)};
+
 
 const PKG_ACTIONS={
   homeniche:a=>{ui.homeNiche=a;render()},
@@ -1178,20 +1085,9 @@ function callCard(c,u){const apps=appsFor(c),live=apps.filter(a=>a.status!=="Wit
   <div style="margin-top:6px"><span class="label">Applicants (${live.length})</span>${live.map(a=>applicantRow(a,c,canPick)).join("")||`<div class="empty" style="padding:10px 0">${c.status==="Open"?"No one has applied yet. Matching creators have been notified.":"No one applied to this call."}</div>`}</div>
   ${c.status==="Open"&&(u.role==="employee"||c.biz===u.id)?`<div class="actions">${picked?`<button class="btn small" data-act="callclose" data-arg="${c.id}" type="button">Close call</button>`:""}<button class="btn small ghost" data-act="callcancel" data-arg="${c.id}" type="button">Cancel call</button></div>`:""}</div>`}
 
-V.business_calls=u=>{const mine=S.calls.filter(c=>c.biz===u.id);const open=mine.filter(c=>c.status==="Open"),past=mine.filter(c=>c.status!=="Open");
-  const waiting=S.apps.filter(a=>a.status==="Applied"&&open.some(c=>c.id===a.call)).length;
-  return head("Shoot calls","Post a shoot and let creators come to you",ui.callForm?"":`<button class="btn primary" data-act="callformopen" type="button">Post a shoot call</button>`)+
-  `<div class="stats" style="grid-template-columns:repeat(3,1fr)">${stat("Open calls",open.length)}${stat("New applicants",waiting,"waiting for you to pick")}${stat("Creators picked",S.apps.filter(a=>a.status==="Picked"&&mine.some(c=>c.id===a.call)).length,"sent as bookings")}</div>
-  ${ui.callForm?callForm(u):""}
-  <div class="card"><h3>Open calls (${open.length})</h3><div class="list">${open.map(c=>callCard(c,u)).join("")||`<div class="empty">No open calls. Post one, for example "Need 3 food creators in Austin, $300 each", and matching creators will apply.</div>`}</div></div>
-  ${past.length?`<div class="card"><h3>Closed (${past.length})</h3><div class="list">${past.map(c=>callCard(c,u)).join("")}</div></div>`:""}
-  <p class="muted" style="font-size:13px">Picked creators appear under <a href="#influencers">Influencers</a> as bookings, where they accept, shoot and upload as usual.</p>`};
 
-V.employee_calls=u=>{const open=S.calls.filter(c=>c.status==="Open"),past=S.calls.filter(c=>c.status!=="Open");
-  return head("Shoot calls","Every shoot call on the platform")+
-  `<div class="stats" style="grid-template-columns:repeat(3,1fr)">${stat("Open calls",open.length)}${stat("Applications",S.apps.filter(a=>a.status!=="Withdrawn").length)}${stat("Creators picked",S.apps.filter(a=>a.status==="Picked").length)}</div>
-  <div class="card"><h3>Open (${open.length})</h3><div class="list">${open.map(c=>callCard(c,u)).join("")||`<div class="empty">No open shoot calls right now.</div>`}</div></div>
-  ${past.length?`<div class="card"><h3>Closed (${past.length})</h3><div class="list">${past.map(c=>callCard(c,u)).join("")}</div></div>`:""}`};
+
+
 
 function openCallItem(c,u){const left=c.spots-pickedCount(c),a=myApp(c,u),m=callMatches(c,u);
   let act;
@@ -1204,13 +1100,7 @@ function openCallItem(c,u){const left=c.spots-pickedCount(c),a=myApp(c,u),m=call
   <div class="meta" style="color:var(--ink);font-size:14px"><span>📅 <b>${callWhen(c)}</b></span><span>📍 ${esc(c.location)}</span><span class="num">💰 ${rupee(c.fee)}</span>${c.status==="Open"?`<span>👥 ${left} spot${left===1?"":"s"} left</span>`:""}</div>
   ${c.brief?`<div class="meta">Brief: ${esc(c.brief)}</div>`:""}${act}</div>`}
 
-V.influencer_calls=u=>{
-  if(u.status!=="Active")return head("Find shoots","Paid shoots posted by brands")+`<div class="card" style="border-color:var(--warn)"><b>Your profile is being verified.</b> <span class="muted">You can apply to shoot calls once the Collaviya team verifies your account.</span></div>`;
-  const tab=ui.callTab||"match",open=openForMe(u),list=tab==="all"?open:open.filter(c=>callMatches(c,u));
-  const mine=S.apps.filter(a=>a.inf===u.id).map(a=>callOf(a.call)).filter(Boolean);
-  return head("Find shoots","Paid shoots posted by brands. Apply, get picked, get paid.")+
-  `<div class="tabs" style="margin-bottom:12px"><button type="button" data-act="calltab" data-arg="match" aria-pressed="${tab==="match"}">For you (${open.filter(c=>callMatches(c,u)).length})</button><button type="button" data-act="calltab" data-arg="all" aria-pressed="${tab==="all"}">All open (${open.length})</button><button type="button" data-act="calltab" data-arg="mine" aria-pressed="${tab==="mine"}">My applications (${mine.length})</button></div>
-  <div class="card"><div class="list">${(tab==="mine"?mine:list).map(c=>openCallItem(c,u)).join("")||`<div class="empty">${tab==="mine"?"You haven't applied to any shoot calls yet.":tab==="match"?`No open calls for ${esc(u.category||"your category")} creators in ${esc(u.city||"your city")} right now. Check <b>All open</b>, or keep your category and city up to date in your profile.`:"No open shoot calls right now. You'll get a notification when a matching one is posted."}</div>`}</div></div>`};
+
 function callBanner(u){if(u.role!=="influencer"||u.status!=="Active")return"";const n=openForMe(u).filter(c=>callMatches(c,u)).length;
   return n?`<div class="card row" style="justify-content:space-between;flex-wrap:wrap;border-color:var(--accent)"><span><b>${n} shoot call${n===1?"":"s"} for you.</b> <span class="muted">Brands are looking for creators like you.</span></span><button class="btn small primary" data-act="go" data-arg="calls" type="button">Find shoots</button></div>`:""}
 

@@ -16,6 +16,27 @@ function friendly(e){const m=(e&&(e.message||e.error_description))||"";
   return m||"Something went wrong. Please try again."}
 function mapProfile(p){return{id:p.id,name:p.name,email:p.email||"",phone:p.phone||"",role:p.role,status:p.status,company:p.company,industry:p.industry,address:p.address,handle:p.handle,followers:p.followers,rate:p.rate,bio:p.bio,niche:p.niche,category:p.category,city:p.city,dept:p.dept,joined:dOnly(p.created_at)}}
 
+/* ---- load only what's needed ----
+   Each role's screens live in their own file (js/<role>.<hash>.js) and load after login.
+   Chat messages load only on the Messages page and inside a campaign. */
+const CHUNKS=__CHUNKS__;const chunkState={};
+function loadRole(r){if(!CHUNKS[r]||chunkState[r]===true)return Promise.resolve();if(chunkState[r])return chunkState[r];
+  return chunkState[r]=new Promise((ok,no)=>{const el=document.createElement("script");el.src=CHUNKS[r];el.async=true;
+    el.onload=()=>{chunkState[r]=true;ok()};
+    el.onerror=()=>{chunkState[r]=null;el.remove();no(new Error("Couldn't load this page. Check your internet and try again."))};
+    document.head.appendChild(el)})}
+const roleReady=r=>!CHUNKS[r]||chunkState[r]===true;
+const needsMsgs=()=>route==="messages"||route.startsWith("c-");
+const mapMsg=(m,ref)=>({req:ref.get(m.campaign_id),from:m.sender_id,text:m.body||"",file:m.file_path||"",fname:m.file_name||"",fsize:m.file_size||0,at:m.created_at});
+let msgsLoading=null;
+function ensureMessages(){if(S.msgsLoaded||msgsLoading)return;
+  const uid=S.current,ref=new Map(S.requests.map(x=>[x.dbid,x.id]));
+  msgsLoading=q(sb.from("messages").select("*").order("id"))
+    .then(rows=>{if(S.current===uid){S.messages=rows.map(m=>mapMsg(m,ref));S.msgsLoaded=true}})
+    .catch(e=>{console.error(e);S.msgsLoaded=true;toast(friendly(e))})
+    .finally(()=>{msgsLoading=null;render()})}
+const loadingView=t=>`<div class="empty" style="padding:48px 0" role="status">${t}</div>`;
+
 async function loadAll(){
   const uid=S.current;if(!uid){S=blank();return}
   const staff=profile&&profile.role==="employee"&&profile.status==="Active";
@@ -23,7 +44,7 @@ async function loadAll(){
     q(sb.from(staff?"profiles":"directory").select("*")),
     q(sb.from("campaigns").select("*")),
     q(sb.from("drafts").select("*").order("id")),
-    q(sb.from("messages").select("*").order("id")),
+    needsMsgs()?q(sb.from("messages").select("*").order("id")):Promise.resolve([]),
     q(sb.from("invoices").select("*")),
     q(sb.from("reviews").select("*")),
     q(sb.from("brand_kits").select("*")),
@@ -31,7 +52,7 @@ async function loadAll(){
     q(sb.from("posts").select("*").order("id")),
     q(sb.from("bookings").select("*")),
     q(sb.from("notifications").select("*").order("id",{ascending:false}).limit(50)),
-    q(sb.from("activity").select("*").order("id",{ascending:false}).limit(200)),
+    staff?q(sb.from("activity").select("*").order("id",{ascending:false}).limit(200)):Promise.resolve([]),
     q(sb.from("brand_files").select("*").order("id",{ascending:false})),
     // shoot calls (update 008): if that update isn't in the database yet, the rest of the site still works
     q(sb.from("shoot_calls").select("*").order("id",{ascending:false})).catch(()=>[]),
@@ -43,7 +64,7 @@ async function loadAll(){
   if(profile)N.users.push(mapProfile(profile));
   N.requests=camps.map(c=>({id:c.ref,dbid:c.id,biz:c.business_id,pro:c.manager_id,title:c.title,goal:c.goal||"—",audience:c.audience||"",pkg:c.package,platforms:c.platforms||[],services:c.services||[],budget:c.budget,stage:c.stage,created:dOnly(c.created_at),deadline:c.deadline||dOnly(c.created_at),notes:c.notes||"",research:Object.assign({audience:"",competitors:"",hashtags:""},c.research||{})}));
   N.drafts=drafts.map(d=>({id:"D"+d.id,dbid:d.id,req:ref.get(d.campaign_id),pro:d.manager_id,type:d.type,platform:d.platform,caption:d.caption,hashtags:d.hashtags||"",date:d.post_date,status:d.status,feedback:d.feedback||""}));
-  N.messages=msgs.map(m=>({req:ref.get(m.campaign_id),from:m.sender_id,text:m.body||"",file:m.file_path||"",fname:m.file_name||"",fsize:m.file_size||0,at:m.created_at}));
+  N.messages=msgs.map(m=>mapMsg(m,ref));N.msgsLoaded=needsMsgs();
   N.brandfiles=bfiles.map(f=>({id:f.id,biz:f.business_id,path:f.path,name:f.name,size:f.size,by:f.uploaded_by,at:f.created_at}));
   N.invoices=invs.map(i=>({id:i.ref,dbid:i.id,req:ref.get(i.campaign_id),biz:i.business_id,amount:i.amount,status:i.status,due:i.due}));
   N.reviews=revs.map(r=>({req:ref.get(r.campaign_id)||"",pro:r.manager_id,biz:r.business_id,stars:r.stars,text:r.body||"",at:dOnly(r.created_at)}));
@@ -72,6 +93,7 @@ function stopLive(){if(live){sb.removeChannel(live);live=null}}
 
 async function startSession(uid){
   profile=await q(sb.from("profiles").select("*").eq("id",uid).single());
+  loadRole(profile.role).catch(()=>{});
   S.current=uid;await loadAll();startLive();refreshPush(true);
 }
 async function endSession(){stopLive();await disablePush(true);await sb.auth.signOut();ui.push=undefined;ui.callTab="match";ui.callForm=false;ui.applyFor=null;profile=null;S=blank();loadPackages().then(()=>render())}

@@ -1,0 +1,56 @@
+"""Checks that the site only loads what the person is using: role screens after login, chat messages on demand."""
+import asyncio, re
+from playwright.async_api import async_playwright
+MOCK=open("build/test/mock_supabase.js").read()
+ok=[]
+def check(n,c): ok.append(bool(c)); print(("PASS " if c else "FAIL ")+n)
+async def main():
+  async with async_playwright() as pw:
+    br=await pw.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",args=["--no-sandbox"])
+    ctx=await br.new_context(viewport={"width":1280,"height":900}); await ctx.route("**/fonts.g*/**",lambda r:r.abort())
+    await ctx.route("**/cdn.jsdelivr.net/npm/@supabase/**",lambda r:r.fulfill(status=200,content_type="application/javascript",body=MOCK))
+    p=await ctx.new_page(); errs=[]; p.on("pageerror",lambda e:errs.append(str(e)))
+    loaded=[]; p.on("request",lambda r: loaded.append(r.url.split("/")[-1]) if "/js/" in r.url else None)
+    E=p.evaluate; w=lambda ms=400: p.wait_for_timeout(ms)
+    await p.goto("file:///home/claude/brandbay-live/site/index.html#home"); await w(600)
+    check("visitor: home page loads no role files", loaded==[])
+    check("visitor: home page shows", await p.is_visible("text=Log in") or await p.is_visible("text=Get started"))
+    await E("go('terms')"); await w(200)
+    check("visitor: Terms page works without role files", await p.is_visible("h1:has-text('Terms of Use')") and loaded==[])
+    # business signs up
+    await E("go('register')"); await p.click(".pick label:nth-child(1)")
+    await p.fill("#r-name","Ana Cruz"); await p.fill("#r-email","ana@x.com"); await p.fill("#r-pass","secret1"); await p.fill("#r-company","Sunny Cafe")
+    await p.check("#r-terms"); await p.click("form[data-form=register] button[type=submit]"); await w(800)
+    check(f"business: only the business file loaded (got {loaded})", len(loaded)==1 and loaded[0].startswith("business."))
+    check("business: overview shows", await p.is_visible("text=Overview") and await E("route")=="overview")
+    msg_selects=lambda: E("__mock.calls.filter(c=>c[0]==='select'&&c[1]==='messages').length")
+    check("messages not fetched at login", await msg_selects()==0)
+    check("activity log not fetched for a business", await E("__mock.calls.filter(c=>c[0]==='select'&&c[1]==='activity').length")==0)
+    await E("go('messages')"); await w(500)
+    check("messages fetched when Messages page opens", await msg_selects()>=1 and await E("S.msgsLoaded")==True)
+    await E("go('overview')"); await w(300); n=await msg_selects(); await E("go('billing')"); await w(300)
+    check("other pages don't fetch messages", await msg_selects()==n)
+    # logout -> influencer
+    await p.click("#topbar .av"); await p.click("#topbar [data-act=logout]"); await w(500)
+    await E("go('register')"); await p.click(".pick label:nth-child(3)")
+    await p.fill("#r-name","Zoe Park"); await p.fill("#r-email","zoe@x.com"); await p.fill("#r-pass","secret1"); await p.fill("#r-handle","@zoe"); await p.fill("#r-followers","40K"); await p.fill("#r-rate","300")
+    await p.check("#r-terms"); await p.click("form[data-form=register] button[type=submit]"); await w(800)
+    check(f"influencer: influencer file loaded on top (got {loaded})", len(loaded)==2 and loaded[1].startswith("influencer."))
+    check("influencer: overview shows", await p.is_visible("text=Overview"))
+    # a failed download shows a retry button instead of a blank page
+    ctx2=await br.new_context(); await ctx2.route("**/fonts.g*/**",lambda r:r.abort())
+    await ctx2.route("**/cdn.jsdelivr.net/npm/@supabase/**",lambda r:r.fulfill(status=200,content_type="application/javascript",body=MOCK))
+    p2=await ctx2.new_page(); await p2.goto("file:///home/claude/brandbay-live/site/index.html#home"); await p2.wait_for_timeout(500)
+    await p2.evaluate("CHUNKS.pro='js/missing.js'")
+    await p2.evaluate("go('register')"); await p2.click(".pick label:nth-child(2)")
+    await p2.fill("#r-name","Max Lee"); await p2.fill("#r-email","max@x.com"); await p2.fill("#r-pass","secret1")
+    for f in ["#r-handle","#r-niche"]:
+      if await p2.locator(f).count(): await p2.fill(f,"@max" if f=="#r-handle" else "Food")
+    await p2.check("#r-terms"); await p2.click("form[data-form=register] button[type=submit]"); await p2.wait_for_timeout(900)
+    check("failed download shows a message and Try again", await p2.is_visible("text=Couldn't load this page") and await p2.is_visible("text=Try again"))
+    size=__import__("os").path.getsize("site/index.html"); roles=sorted(__import__("os").listdir("site/js"))
+    print(f"   index.html {size//1024} KB, role files: {roles}")
+    check("no page errors", not errs)
+    if errs: print(errs)
+    await br.close()
+asyncio.run(main()); print(f"{sum(ok)}/{len(ok)} passed")
